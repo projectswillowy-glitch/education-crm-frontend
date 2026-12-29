@@ -77,7 +77,7 @@ export default function EnquiriesPage() {
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(10);
   const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
   const [pagination, setPagination] = useState<{
     page: number;

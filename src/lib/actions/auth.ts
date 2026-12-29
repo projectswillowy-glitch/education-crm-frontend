@@ -9,6 +9,19 @@ import { loginSchema, userFormSchema } from '@/schema/user-schema';
 import { backendFetch } from '@/lib/api-client';
 import { z } from 'zod';
 
+export async function changePasswordAction(input: { currentPassword: string; newPassword: string }) {
+  try {
+    const result = await backendFetch<{ success: boolean; message?: string }>(
+      '/api/v1/users/change-password',
+      { method: 'POST', body: JSON.stringify(input) },
+    );
+    if (!result.success) return { error: { message: result.message || 'Failed to change password' } };
+    return { error: null };
+  } catch (error) {
+    return { error: { message: error instanceof Error ? error.message : 'Failed to change password' } };
+  }
+}
+
 // Create user action
 export const createUserAction = adminActionClient
   .inputSchema(userFormSchema)

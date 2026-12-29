@@ -2,7 +2,7 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { logoutAction } from '@/lib/actions/auth';
+import { changePasswordAction, logoutAction } from '@/lib/actions/auth';
 
 export interface UserSessionData {
   id: string;
@@ -73,25 +73,7 @@ export const authClient = {
     newPassword: string;
     revokeOtherSessions?: boolean;
   }) {
-    try {
-      const token = localStorage.getItem('token');
-      const apiUrl = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
-      const res = await fetch(`${apiUrl}/users/change-password`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
-      const result = await res.json();
-      if (!res.ok || !result.success) {
-        return { error: { message: result.error?.message || result.message || 'Failed to change password' } };
-      }
-      return { data: result.data, error: null };
-    } catch (e: any) {
-      return { error: { message: e.message } };
-    }
+    return changePasswordAction({ currentPassword, newPassword });
   },
 };
 

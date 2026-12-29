@@ -1,7 +1,6 @@
 import {
   IconBooks,
   IconListSearch,
-  IconCash,
   IconHome2,
   IconDatabase,
   IconFileInvoice,
@@ -56,11 +55,6 @@ export const SIDEBAR_DATA: SidebarData = {
       url: '/admissions',
       icon: IconSchool,
     },
-    {
-      title: 'Proposals',
-      url: '/proposals',
-      icon: IconFileText,
-    },
   ],
   admin: [
     {
@@ -84,11 +78,6 @@ export const SIDEBAR_DATA: SidebarData = {
       title: 'Invoices',
       url: '/invoices',
       icon: IconFileInvoice,
-    },
-    {
-      title: 'Expenses',
-      url: '/expenses',
-      icon: IconCash,
     },
   ],
 };

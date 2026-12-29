@@ -119,7 +119,7 @@ export function StudentList({ title, description, studentType }: StudentListProp
   );
   const [courseFilter, setCourseFilter] = useState<string>("ALL");
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(20);
+  const [pageSize, setPageSize] = useState(10);
 
   const [admissions, setAdmissions] = useState<AdmissionWithRelations[]>([]);
   const [courses, setCourses] = useState<SimpleCourse[]>([]);
