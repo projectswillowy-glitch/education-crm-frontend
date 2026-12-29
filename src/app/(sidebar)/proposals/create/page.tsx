@@ -131,13 +131,13 @@ export default function CreateProposalPage() {
     };
 
     return (
-        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 max-w-5xl mx-auto w-full">
+        <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
             <div className="flex items-center gap-4">
                 <Button variant="outline" size="icon" onClick={() => router.back()}>
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Create Proposal</h1>
+                    <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">Create Proposal</h1>
                     <p className="text-gray-600">Draft a new proposal for a client</p>
                 </div>
             </div>
@@ -157,18 +157,19 @@ export default function CreateProposalPage() {
                                         <Button
                                             variant="outline"
                                             role="combobox"
+                                            aria-label="Import from enquiry"
                                             aria-expanded={open}
                                             className="w-full justify-between"
                                         >
                                             {selectedEnquiryId
-                                                ? enquiries.find((e) => e.id === selectedEnquiryId)?.candidateName || "Select enquiry..."
-                                                : "Select enquiry to auto-fill..."}
+                                                ? enquiries.find((e) => e.id === selectedEnquiryId)?.candidateName
+                                                : null}
                                             <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                                         </Button>
                                     </PopoverTrigger>
                                     <PopoverContent className="w-[300px] sm:w-[400px] p-0" align="start">
                                         <Command>
-                                            <CommandInput placeholder="Search enquiry..." onValueChange={(val) => fetchEnquiries(val)} />
+                                            <CommandInput aria-label="Search enquiry" onValueChange={(val) => fetchEnquiries(val)} />
                                             <CommandList>
                                                 <CommandEmpty>No enquiry found.</CommandEmpty>
                                                 <CommandGroup>
@@ -213,7 +214,6 @@ export default function CreateProposalPage() {
                                 <Label htmlFor="clientName">Client Name *</Label>
                                 <Input
                                     id="clientName"
-                                    placeholder="e.g. Acme Corp"
                                     {...form.register('clientName')}
                                 />
                                 {form.formState.errors.clientName && (
@@ -225,7 +225,6 @@ export default function CreateProposalPage() {
                                 <Input
                                     id="clientEmail"
                                     type="email"
-                                    placeholder="client@example.com"
                                     {...form.register('clientEmail')}
                                 />
                                 {form.formState.errors.clientEmail && (
@@ -236,7 +235,6 @@ export default function CreateProposalPage() {
                                 <Label htmlFor="clientPhone">Phone</Label>
                                 <Input
                                     id="clientPhone"
-                                    placeholder="e.g. +1 234 567 890"
                                     {...form.register('clientPhone')}
                                 />
                             </div>
@@ -266,12 +264,12 @@ export default function CreateProposalPage() {
                             {fields.map((field, index) => (
                                 <div key={field.id} className={cn(
                                     "flex flex-col md:flex-row gap-4 items-start",
-                                    "p-4 border rounded-lg bg-gray-50/50 md:p-0 md:border-0 md:bg-transparent md:rounded-none"
+                                    "p-4 border rounded-lg bg-muted/50 md:p-0 md:border-0 md:bg-transparent md:rounded-none"
                                 )}>
                                     <div className="flex-1 grid gap-2 w-full">
                                         <Label className={index !== 0 ? 'md:sr-only' : ''}>Description</Label>
                                         <Input
-                                            placeholder="Item description"
+                                            aria-label="Item description"
                                             {...form.register(`items.${index}.description`)}
                                         />
                                         {form.formState.errors.items?.[index]?.description && (
@@ -301,7 +299,7 @@ export default function CreateProposalPage() {
 
                                     <div className="w-full md:w-32 grid gap-2 text-right">
                                         <Label className={cn("text-left md:text-right", index !== 0 ? 'md:sr-only' : '')}>Total</Label>
-                                        <div className="h-10 flex items-center justify-between md:justify-end px-3 border rounded-md bg-white md:border-0 md:bg-transparent md:px-0">
+                                        <div className="h-10 flex items-center justify-between md:justify-end px-3 border rounded-md bg-card md:border-0 md:bg-transparent md:px-0">
                                             <span className="md:hidden text-muted-foreground text-sm">Subtotal:</span>
                                             <div className="font-medium">
                                                 {(items[index]?.quantity || 0) * (items[index]?.unitPrice || 0)}

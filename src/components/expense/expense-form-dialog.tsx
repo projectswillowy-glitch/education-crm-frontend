@@ -177,7 +177,6 @@ export function ExpenseFormDialog({
                 <FormLabel>Title *</FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="Enter expense title"
                     {...field}
                     disabled={isLoading}
                   />
@@ -196,7 +195,6 @@ export function ExpenseFormDialog({
                 <FormLabel>Description</FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder="Enter expense description"
                     className="resize-none"
                     rows={3}
                     {...field}
@@ -222,7 +220,6 @@ export function ExpenseFormDialog({
                       type="number"
                       step="0.01"
                       min="0"
-                      placeholder="0.00"
                       {...field}
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                       disabled={isLoading}
@@ -246,7 +243,7 @@ export function ExpenseFormDialog({
                   >
                     <FormControl>
                       <SelectTrigger>
-                        <SelectValue placeholder="Select category" />
+                        <SelectValue />
                       </SelectTrigger>
                     </FormControl>
                     <SelectContent>
@@ -283,9 +280,7 @@ export function ExpenseFormDialog({
                       >
                         {field.value ? (
                           format(field.value, 'PPP')
-                        ) : (
-                          <span>Pick a date</span>
-                        )}
+                        ) : null}
                         <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                       </Button>
                     </FormControl>
@@ -316,7 +311,6 @@ export function ExpenseFormDialog({
                 <FormLabel>Notes</FormLabel>
                 <FormControl>
                   <Textarea
-                    placeholder="Additional notes or comments"
                     className="resize-none"
                     rows={2}
                     {...field}

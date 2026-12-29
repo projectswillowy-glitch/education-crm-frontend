@@ -147,7 +147,7 @@ export function BranchReportContent({ }: BranchReportContentProps) {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Branch Analytics Report</h1>
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">Branch Analytics Report</h1>
           <p className="text-muted-foreground">
             Branch-wise performance comparison and regional insights
           </p>
@@ -179,7 +179,7 @@ export function BranchReportContent({ }: BranchReportContentProps) {
               <div className="relative">
                 <IconSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Branch name, enquiry..."
+                  aria-label="Search by branch name or enquiry"
                   value={filters.search || ''}
                   onChange={handleSearchChange}
                   className="pl-9"
@@ -204,12 +204,12 @@ export function BranchReportContent({ }: BranchReportContentProps) {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
+        <Card tone="blue" className="py-0">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Total Branches</p>
-                <p className="text-2xl font-bold text-blue-600">{reportData.totalBranches}</p>
+                <p className="text-2xl font-semibold tabular-nums text-foreground">{reportData.totalBranches}</p>
               </div>
               <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
                 <IconBuilding className="h-6 w-6 text-blue-600" />
@@ -217,12 +217,12 @@ export function BranchReportContent({ }: BranchReportContentProps) {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card tone="blue" className="py-0">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Total Enquiries</p>
-                <p className="text-2xl font-bold text-green-600">{totalEnquiries}</p>
+                <p className="text-2xl font-semibold tabular-nums text-foreground">{totalEnquiries}</p>
               </div>
               <div className="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
                 <IconUsers className="h-6 w-6 text-green-600" />
@@ -230,12 +230,12 @@ export function BranchReportContent({ }: BranchReportContentProps) {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card tone="green" className="py-0">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Total Revenue</p>
-                <p className="text-2xl font-bold text-purple-600">₹{totalRevenue.toLocaleString()}</p>
+                <p className="text-2xl font-semibold tabular-nums text-foreground">₹{totalRevenue.toLocaleString()}</p>
               </div>
               <div className="h-12 w-12 bg-purple-100 rounded-lg flex items-center justify-center">
                 <IconTrendingUp className="h-6 w-6 text-purple-600" />
@@ -243,12 +243,12 @@ export function BranchReportContent({ }: BranchReportContentProps) {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card tone="lavender" className="py-0">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Avg Conversion</p>
-                <p className="text-2xl font-bold text-orange-600">{averageConversion.toFixed(1)}%</p>
+                <p className="text-2xl font-semibold tabular-nums text-foreground">{averageConversion.toFixed(1)}%</p>
               </div>
               <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
                 <IconTarget className="h-6 w-6 text-orange-600" />
@@ -260,7 +260,7 @@ export function BranchReportContent({ }: BranchReportContentProps) {
 
       {/* Report Tabs */}
       <Tabs defaultValue="comparison" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 rounded-2xl sm:grid-cols-4 sm:rounded-full">
           <TabsTrigger value="comparison">Branch Comparison</TabsTrigger>
           <TabsTrigger value="performance">Regional Performance</TabsTrigger>
           <TabsTrigger value="distribution">Enquiry Distribution</TabsTrigger>
@@ -439,7 +439,7 @@ export function BranchReportContent({ }: BranchReportContentProps) {
                 {averageConversion < 10 && (
                   <div className="p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
                     <p className="text-sm text-yellow-800">
-                      ⚠️ Low average conversion rate. Consider reviewing enquiry quality and follow-up processes.
+                      ⚠️ Low average conversion rate. Consider reviewing enquiry quality.
                     </p>
                   </div>
                 )}

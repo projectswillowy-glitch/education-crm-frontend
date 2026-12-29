@@ -16,7 +16,7 @@ export function PageContainer({
   return (
     <div
       className={cn(
-        'w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6',
+        'mx-auto w-full min-w-0 space-y-6 p-4 sm:p-6 lg:p-8',
         maxWidth === 'default' && 'max-w-[1600px]',
         maxWidth === 'narrow' && 'max-w-5xl',
         maxWidth === 'full' && 'max-w-full',
@@ -48,22 +48,22 @@ export function PageHeader({
   return (
     <div
       className={cn(
-        'flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-2',
+        'flex min-w-0 flex-col gap-4 pb-2 sm:flex-row sm:items-end sm:justify-between',
         className
       )}
       {...props}
     >
-      <div className="space-y-1">
+      <div className="min-w-0 space-y-2">
         <div className="flex items-center gap-2.5 flex-wrap">
-          <h1 className="text-2xl font-bold tracking-tight text-foreground">{title}</h1>
+          <h1 className="text-[28px] leading-tight font-semibold tracking-tight text-foreground sm:text-[34px]">{title}</h1>
           {badge}
         </div>
         {description && (
-          <p className="text-sm text-muted-foreground">{description}</p>
+          <p className="text-sm leading-relaxed text-muted-foreground">{description}</p>
         )}
       </div>
       {actions && (
-        <div className="flex items-center gap-2.5 flex-wrap">{actions}</div>
+        <div className="flex min-w-0 flex-wrap items-center gap-2.5 sm:justify-end">{actions}</div>
       )}
     </div>
   );

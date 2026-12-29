@@ -1,20 +1,37 @@
 import {
+  IconBooks,
+  IconListSearch,
   IconCash,
-  IconDashboard,
+  IconHome2,
   IconDatabase,
   IconFileInvoice,
   IconFileText,
-  IconListDetails,
-  IconPhoneCall,
   IconUserPlus,
   IconUsers,
-  IconFileDollar,
-  IconBriefcase,
   IconSchool,
   IconChartBar
 } from '@tabler/icons-react';
 import type { SidebarData } from '@/types/navigation';
 import { APP_CONFIG } from '@/config/app';
+
+export const studentSections = [
+  {
+    title: 'International',
+    items: [
+      { title: 'Applications', url: '/international/applications', icon: IconFileText },
+      { title: 'Courses', url: '/international/courses', icon: IconBooks },
+      { title: 'Course Finder', url: '/international/course-finder', icon: IconListSearch },
+    ],
+  },
+  {
+    title: 'Domestic',
+    items: [
+      { title: 'Admissions', url: '/domestic/admissions', icon: IconSchool },
+      { title: 'Courses', url: '/domestic/courses', icon: IconBooks },
+      { title: 'Course Finder', url: '/domestic/course-finder', icon: IconListSearch },
+    ],
+  },
+];
 
 export const SIDEBAR_DATA: SidebarData = {
   user: {
@@ -27,7 +44,7 @@ export const SIDEBAR_DATA: SidebarData = {
     {
       title: 'Dashboard',
       url: '/dashboard',
-      icon: IconDashboard,
+      icon: IconHome2,
     },
     {
       title: 'Enquiries',
@@ -35,40 +52,9 @@ export const SIDEBAR_DATA: SidebarData = {
       icon: IconUsers,
     },
     {
-      title: 'Job Orders',
-      url: '#',
-      icon: IconBriefcase,
-      isActive: false,
-      items: [
-        {
-          title: 'Pending',
-          url: '/enquiries/job-orders/pending',
-        },
-        {
-          title: 'Completed',
-          url: '/enquiries/job-orders/completed',
-        },
-      ],
-    },
-    {
-      title: 'Follow-ups',
-      url: '/follow-ups',
-      icon: IconListDetails,
-    },
-    {
-      title: 'Call Register',
-      url: '/call-register',
-      icon: IconPhoneCall,
-    },
-    {
-      title: 'Admissions',
+      title: 'Students',
       url: '/admissions',
       icon: IconSchool,
-    },
-    {
-      title: 'Service Billing',
-      url: '/services',
-      icon: IconFileDollar,
     },
     {
       title: 'Proposals',

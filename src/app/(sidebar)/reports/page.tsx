@@ -18,6 +18,10 @@ import {
   IconFileAnalytics,
 } from '@tabler/icons-react';
 import { PageContainer, PageHeader } from '@/components/ui/page-header';
+import { cn } from '@/lib/utils';
+import { metricPalette } from '@/lib/metric-palette';
+
+const summaryPalette = Object.values(metricPalette);
 
 export default async function ReportsPage() {
   const session = await auth.api.getSession({
@@ -44,14 +48,12 @@ export default async function ReportsPage() {
       id: 'telecaller',
       title: 'Telecaller Performance',
       description:
-        'Individual telecaller call metrics, lead conversion rates, and monthly productivity KPIs.',
+        'Individual telecaller lead conversion rates, and monthly productivity KPIs.',
       icon: IconUsers,
       href: '/reports/telecaller',
       features: [
         'Performance Metrics',
         'Conversion Analysis',
-        'Call Statistics',
-        'Follow-up Tracking',
       ],
       accessRoles: ['admin', 'executive', 'telecaller'],
     },
@@ -109,7 +111,7 @@ export default async function ReportsPage() {
       id: 'income',
       title: 'Income Analysis',
       description:
-        'Commercial revenue performance, corporate service billings, and multi-stream earnings.',
+        'Commercial revenue performance, and multi-stream earnings.',
       icon: IconTrendingUp,
       href: '/reports/income',
       features: ['Invoice Revenue', 'Growth Analysis', 'Source Distribution', 'Trend Forecasting'],
@@ -119,7 +121,7 @@ export default async function ReportsPage() {
       id: 'pending-payment',
       title: 'Pending Payments',
       description:
-        'Actionable ledger of overdue student installments and unpaid client service bills.',
+        'Actionable ledger of overdue student installments.',
       icon: IconAlertTriangle,
       href: '/reports/pending-payment',
       features: [
@@ -144,7 +146,7 @@ export default async function ReportsPage() {
       {/* Key Metrics Overview */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {dashboardData.summaryCards.map((card: any, index: number) => (
-          <div key={index} className="rounded-xl border border-border/80 bg-card p-4 shadow-sm">
+          <div key={index} className={cn('min-w-0 rounded-2xl p-4 ring-1 ring-inset ring-white/65 dark:ring-white/10', summaryPalette[index % summaryPalette.length])}>
             <div className="flex items-center justify-between">
               <span className="text-xs font-medium text-muted-foreground">{card.title}</span>
               <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
@@ -174,10 +176,10 @@ export default async function ReportsPage() {
       </div>
 
       {/* Quick Launchpad */}
-      <div className="rounded-xl border border-border/80 bg-card p-4 shadow-sm">
+      <div className="rounded-2xl border border-border/70 bg-card p-5">
         <div className="flex items-center gap-2 mb-3">
           <IconFileAnalytics className="h-4 w-4 text-primary" />
-          <h2 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+          <h2 className="text-base font-semibold tracking-tight text-foreground">
             Direct Access Shortcuts
           </h2>
         </div>

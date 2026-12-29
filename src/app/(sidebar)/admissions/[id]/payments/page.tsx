@@ -79,7 +79,7 @@ async function PaymentsContent({ id }: { id: string }) {
       {/* Header Section */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1">
-          <h1 className="text-2xl font-bold tracking-tight md:text-3xl">
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">
             Payment Management
           </h1>
           <div className="flex items-center gap-2">

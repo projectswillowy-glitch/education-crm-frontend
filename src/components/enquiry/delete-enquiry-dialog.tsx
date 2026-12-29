@@ -77,7 +77,7 @@ export function DeleteEnquiryDialog({
             <br />
             <br />
             This action cannot be undone. This will permanently delete the enquiry record and all
-            associated data including follow-ups and call logs.
+            associated data.
           </AlertDialogDescription>
         </AlertDialogHeader>
         <AlertDialogFooter>

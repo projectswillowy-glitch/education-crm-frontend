@@ -166,7 +166,7 @@ export function InvoiceReportContent() {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">Invoice Analysis Report</h1>
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">Invoice Analysis Report</h1>
           <p className="text-muted-foreground">
             Invoice status tracking, payment timelines, and revenue insights
           </p>
@@ -198,7 +198,7 @@ export function InvoiceReportContent() {
               <div className="relative">
                 <IconSearch className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  placeholder="Invoice number, client..."
+                  aria-label="Search by invoice number or client"
                   value={filters.search || ''}
                   onChange={handleSearchChange}
                   className="pl-9"
@@ -208,8 +208,8 @@ export function InvoiceReportContent() {
             <div className="space-y-2 w-full sm:w-[200px]">
               <label className="text-sm font-medium">Status</label>
               <Select value={filters.status || 'all'} onValueChange={handleStatusChange}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All statuses" />
+                <SelectTrigger aria-label="statuses">
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Statuses</SelectItem>
@@ -239,12 +239,12 @@ export function InvoiceReportContent() {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <Card>
+        <Card tone="green" className="py-0">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Total Revenue</p>
-                <p className="text-2xl font-bold text-green-600">₹{reportData.totalRevenue.toLocaleString()}</p>
+                <p className="text-2xl font-semibold tabular-nums text-foreground">₹{reportData.totalRevenue.toLocaleString()}</p>
               </div>
               <div className="h-12 w-12 bg-green-100 rounded-lg flex items-center justify-center">
                 <IconCurrencyRupee className="h-6 w-6 text-green-600" />
@@ -252,12 +252,12 @@ export function InvoiceReportContent() {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card tone="peach" className="py-0">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Outstanding Amount</p>
-                <p className="text-2xl font-bold text-orange-600">₹{reportData.outstandingAmount.toLocaleString()}</p>
+                <p className="text-2xl font-semibold tabular-nums text-foreground">₹{reportData.outstandingAmount.toLocaleString()}</p>
               </div>
               <div className="h-12 w-12 bg-orange-100 rounded-lg flex items-center justify-center">
                 <IconFileInvoice className="h-6 w-6 text-orange-600" />
@@ -265,12 +265,12 @@ export function InvoiceReportContent() {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card tone="lavender" className="py-0">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Avg Collection Time</p>
-                <p className="text-2xl font-bold text-blue-600">{reportData.averageCollectionTime} days</p>
+                <p className="text-2xl font-semibold tabular-nums text-foreground">{reportData.averageCollectionTime} days</p>
               </div>
               <div className="h-12 w-12 bg-blue-100 rounded-lg flex items-center justify-center">
                 <IconClock className="h-6 w-6 text-blue-600" />
@@ -278,12 +278,12 @@ export function InvoiceReportContent() {
             </div>
           </CardContent>
         </Card>
-        <Card>
+        <Card tone="blue" className="py-0">
           <CardContent className="p-6">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm font-medium text-muted-foreground">Total Invoices</p>
-                <p className="text-2xl font-bold text-purple-600">
+                <p className="text-2xl font-semibold tabular-nums text-foreground">
                   {reportData.statusBreakdown.reduce((sum, status) => sum + status.count, 0)}
                 </p>
               </div>
@@ -297,7 +297,7 @@ export function InvoiceReportContent() {
 
       {/* Report Tabs */}
       <Tabs defaultValue="status" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 rounded-2xl sm:grid-cols-4 sm:rounded-full">
           <TabsTrigger value="status">Status Tracking</TabsTrigger>
           <TabsTrigger value="timeline">Payment Timeline</TabsTrigger>
           <TabsTrigger value="aging">Aging Analysis</TabsTrigger>

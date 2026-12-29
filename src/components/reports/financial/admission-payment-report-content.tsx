@@ -259,7 +259,7 @@ export function AdmissionPaymentReportContent() {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">
             Admission Payment Report
           </h1>
           <p className="text-muted-foreground">
@@ -297,7 +297,7 @@ export function AdmissionPaymentReportContent() {
               <div className="relative">
                 <IconSearch className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search by name..."
+                  aria-label="Search by name"
                   value={filters.search}
                   onChange={(e) =>
                     setFilters((prev) => ({ ...prev, search: e.target.value }))
@@ -329,8 +329,8 @@ export function AdmissionPaymentReportContent() {
             <div className="space-y-2 w-full sm:w-[200px]">
               <label className="text-sm font-medium">Payment Status</label>
               <Select value={selectedStatus} onValueChange={setSelectedStatus}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All statuses" />
+                <SelectTrigger aria-label="statuses">
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Statuses</SelectItem>
@@ -384,13 +384,13 @@ export function AdmissionPaymentReportContent() {
 
       {/* Summary Stats */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+        <Card tone="green">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>Total Collected</CardDescription>
             <IconTrendingUp className="h-4 w-4 text-green-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-green-600">
+            <div className="text-2xl font-semibold tabular-nums text-foreground">
               {formatCurrency(reportData.totalCollected)}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -399,26 +399,26 @@ export function AdmissionPaymentReportContent() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card tone="peach">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>Total Outstanding</CardDescription>
             <IconAlertTriangle className="h-4 w-4 text-orange-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-orange-600">
+            <div className="text-2xl font-semibold tabular-nums text-foreground">
               {formatCurrency(reportData.totalOutstanding)}
             </div>
             <p className="text-xs text-muted-foreground">Pending collections</p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card tone="peach">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>Overdue Amount</CardDescription>
             <IconAlertTriangle className="h-4 w-4 text-red-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">
+            <div className="text-2xl font-semibold tabular-nums text-foreground">
               {formatCurrency(reportData.totalOverdue)}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -427,13 +427,13 @@ export function AdmissionPaymentReportContent() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card tone="blue">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>Total Students</CardDescription>
             <IconUsers className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-2xl font-semibold tabular-nums text-foreground">
               {reportData.students.length}
             </div>
             <p className="text-xs text-muted-foreground">Active admissions</p>

@@ -132,8 +132,8 @@ export function ImportLeadsDialog({ onSuccess, branches: passedBranches }: Impor
           <div className="grid gap-2">
             <Label>Branch</Label>
             <Select value={branchId} onValueChange={setBranchId}>
-              <SelectTrigger>
-                <SelectValue placeholder="Select branch" />
+              <SelectTrigger aria-label="branch">
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {branches.map((b) => (

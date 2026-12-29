@@ -44,6 +44,7 @@ export function DatePickerWithRange({
         <PopoverTrigger asChild>
           <Button
             id="date"
+            aria-label={date?.from ? undefined : 'Date range'}
             variant={'outline'}
             className={cn(
               'w-full justify-start text-left font-normal',
@@ -60,9 +61,7 @@ export function DatePickerWithRange({
               ) : (
                 format(date.from, 'LLL dd, y')
               )
-            ) : (
-              <span>Pick a date range</span>
-            )}
+            ) : null}
           </Button>
         </PopoverTrigger>
         <PopoverContent className="w-auto p-0" align="start">

@@ -1,5 +1,4 @@
 import { User, Course, Branch, EnquirySource, RequiredService } from '@/types/data-management';
-import type { EnquiryActivity } from '@/types/enquiry-activity';
 
 export enum EnquiryStatus {
   NEW = 'NEW',
@@ -12,12 +11,6 @@ export enum EnquiryStatus {
   INVALID = 'INVALID',
 }
 
-export enum FollowUpStatus {
-  PENDING = 'PENDING',
-  COMPLETED = 'COMPLETED',
-  CANCELLED = 'CANCELLED',
-  RESCHEDULED = 'RESCHEDULED',
-}
 
 export interface Enquiry {
   id: string;
@@ -47,48 +40,12 @@ export interface Enquiry {
   assignedByUserId?: string;
   assignedBy?: User;
 
-  // Child relationships
-  followUps?: FollowUp[];
-  callLogs?: CallLog[];
-  activities?: EnquiryActivity[];
 
   createdAt: Date;
   updatedAt: Date;
 }
 
-export interface FollowUp {
-  id: string;
-  scheduledAt: Date;
-  status: FollowUpStatus;
-  outcome?: string;
-  notes?: string;
 
-  // Relationships
-  enquiryId: string;
-  enquiry: Enquiry;
-  createdByUserId: string;
-  createdBy: User;
-
-  createdAt: Date;
-  updatedAt: Date;
-}
-
-export interface CallLog {
-  id: string;
-  callDate: Date;
-  duration?: number; // in minutes
-  outcome?: string;
-  notes?: string;
-
-  // Relationships
-  enquiryId: string;
-  enquiry: Enquiry;
-  createdByUserId: string;
-  createdBy: User;
-
-  createdAt: Date;
-  updatedAt: Date;
-}
 
 // Input types for forms
 export interface CreateEnquiryInput {
@@ -122,26 +79,8 @@ export interface UpdateEnquiryInput {
   requiredServiceId?: string;
 }
 
-export interface CreateFollowUpInput {
-  enquiryId: string;
-  scheduledAt: Date;
-  notes?: string;
-}
 
-export interface UpdateFollowUpInput {
-  id: string;
-  status?: FollowUpStatus;
-  outcome?: string;
-  notes?: string;
-  rescheduledAt?: Date;
-}
 
-export interface CreateCallLogInput {
-  enquiryId: string;
-  duration?: number;
-  outcome?: string;
-  notes?: string;
-}
 
 // Pagination and filter types
 export interface EnquiryFilters {
@@ -150,7 +89,7 @@ export interface EnquiryFilters {
   search?: string;
   sortBy?: string;
   sortOrder?: 'asc' | 'desc';
-  status?: EnquiryStatus[];
+  status?: (EnquiryStatus | 'CONFIRMED')[];
   branchId?: string;
   enquirySourceId?: string;
   assignedToUserId?: string;
@@ -161,31 +100,5 @@ export interface EnquiryFilters {
   isAssigned?: boolean;
 }
 
-export interface FollowUpFilters {
-  page?: number;
-  limit?: number;
-  search?: string;
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
-  status?: FollowUpStatus[];
-  branchId?: string;
-  assignedToUserId?: string;
-  overdue?: boolean;
-  dateFrom?: Date;
-  dateTo?: Date;
-}
 
-export interface CallLogFilters {
-  page?: number;
-  limit?: number;
-  search?: string;
-  sortBy?: string;
-  sortOrder?: 'asc' | 'desc';
-  outcome?: string;
-  enquiryId?: string;
-  assignedToUserId?: string;
-  branchId?: string;
-  dateFrom?: Date;
-  dateTo?: Date;
-}
 

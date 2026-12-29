@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import './../globals.css';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
 import { AppSidebar } from '@/components/app-sidebar';
-import { SiteHeader } from '@/components/site-header';
 import { APP_CONFIG, theme } from '@/config/app';
 import { redirect } from 'next/navigation';
 import { auth } from '@/lib/auth';
@@ -25,14 +24,15 @@ export default async function RootLayout({
 
   let counts = {
     enquiries: 0,
-    jobOrdersPending: 0,
-    followUps: 0,
   };
 
   if (user) {
     try {
       counts = await backendFetch('/api/v1/ui/sidebar-counts');
     } catch (err) {
+      if (err instanceof Error && 'status' in err && err.status === 401) {
+        redirect('/login?expired=1');
+      }
       console.error('Failed to fetch sidebar counts:', err);
     }
   }
@@ -42,13 +42,12 @@ export default async function RootLayout({
       style={
         {
           '--sidebar-width': theme.sidebarWidth,
-          '--header-height': theme.headerHeight,
+          '--header-height': '0px',
         } as React.CSSProperties
       }
     >
       <AppSidebar user={user} counts={counts} />
       <SidebarInset>
-        <SiteHeader />
         <main className="flex-1 bg-background min-h-[calc(100vh-var(--header-height))]">{children}</main>
       </SidebarInset>
     </SidebarProvider>

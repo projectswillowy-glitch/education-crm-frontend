@@ -20,21 +20,17 @@ export async function getDashboardData(
         pendingFollowUps: 0,
         totalCalls: 0,
       },
-      followUpStats: {
-        overdueCount: 0,
-        todayCount: 0,
-        interestedLeadsCount: 0,
-      },
+      followUpStats: { overdueCount: 0, todayCount: 0, interestedLeadsCount: 0 },
       recentActivity: {
         newEnquiries: { count: 0, description: '' },
-        callsMade: { count: 0, description: '' },
+        callsMade: { count: 0, description: '0 calls made' },
         enrollments: { count: 0, description: '' },
       },
       performanceMetrics: {
         totalEnquiries: 0,
+        totalCalls: 0,
         interestRate: 0,
         conversionRate: 0,
-        totalCalls: 0,
       },
     };
   }

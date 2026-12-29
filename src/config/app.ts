@@ -6,9 +6,9 @@ export const APP_CONFIG = {
 
   // Theme and UI settings
   theme: {
-    defaultFont: 'DM Sans',
-    sidebarWidth: 'calc(var(--spacing) * 72)',
-    headerHeight: 'calc(var(--spacing) * 12)',
+    defaultFont: 'Plus Jakarta Sans',
+    sidebarWidth: 'calc(var(--spacing) * 66)',
+    headerHeight: 'calc(var(--spacing) * 16)',
   },
 
   // Navigation settings

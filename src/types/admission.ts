@@ -10,8 +10,40 @@ import { Enquiry } from './enquiry';
 // Re-export Prisma enums for easier use
 export { AdmissionGender, AdmissionStatus };
 
+export const studentLabels = {
+  firstName: "First Name",
+  middleName: "Middle Name",
+  lastName: "Last Name",
+  aadhaarNumber: "Aadhaar Number",
+  mobileCountryCode: "Mobile Country Code",
+  whatsappCountryCode: "WhatsApp Country Code",
+  whatsappNumber: "WhatsApp Number",
+  alternateContact: "Alternate Contact",
+  country: "Country",
+  state: "State",
+  city: "City",
+  fatherName: "Father Name",
+  motherName: "Mother Name",
+  community: "Community",
+  otherDetails: "Others (if any)",
+  interestedStudyLevel: "Interested Study Level",
+  courseInterest: "Course Interested to Study",
+  otherServices: "Other Services Interested",
+  currentCourse: "Currently Studying Course",
+  workExperience: "Work Experience",
+  leadSourceDetails: "Lead Source Details",
+  campaign: "Campaign ID/Name",
+  studentType: "Student Type",
+  branchId: "Branch",
+} as const;
+
+export type StudentProfile = Partial<Record<keyof typeof studentLabels, string | null>> & {
+  branch?: { name: string };
+};
+
 // Main Admission interface with relations
 export interface AdmissionWithRelations extends Admission {
+  profile?: StudentProfile | null;
   course: Course;
   enquiry?: Enquiry | null;
   createdBy: User;

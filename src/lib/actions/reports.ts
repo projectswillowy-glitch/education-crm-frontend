@@ -13,8 +13,6 @@ export async function getReportsData(userId?: string): Promise<ReportsData> {
       stats: {
         totalEnquiries: { count: 0, trend: { value: '0%', type: 'up' } },
         newEnquiries: { count: 0, trend: { value: '0%', type: 'up' } },
-        pendingFollowUps: { count: 0, trend: { value: '0%', type: 'up' } },
-        todaysCalls: { count: 0, trend: { value: '0%', type: 'up' } },
       },
       statusDistribution: [],
       monthlyTrend: [],

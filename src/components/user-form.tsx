@@ -94,7 +94,6 @@ export function UserForm({ roles, branches, onSuccess, initialData }: UserFormPr
                 <FormLabel>Full Name</FormLabel>
                 <FormControl>
                   <Input
-                    placeholder="Enter user's full name"
                     type="text"
                     autoComplete="name"
                     disabled={isExecuting}
@@ -115,7 +114,6 @@ export function UserForm({ roles, branches, onSuccess, initialData }: UserFormPr
                   <FormLabel>Email</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Enter user's email address"
                       type="email"
                       autoComplete="email"
                       disabled={isExecuting}
@@ -135,7 +133,6 @@ export function UserForm({ roles, branches, onSuccess, initialData }: UserFormPr
                   <FormLabel>Password</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Enter user's password"
                       type="password"
                       autoComplete="new-password"
                       disabled={isExecuting}
@@ -155,7 +152,6 @@ export function UserForm({ roles, branches, onSuccess, initialData }: UserFormPr
                   <FormLabel>Confirm Password</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Confirm user's password"
                       type="password"
                       autoComplete="new-password"
                       disabled={isExecuting}
@@ -181,7 +177,7 @@ export function UserForm({ roles, branches, onSuccess, initialData }: UserFormPr
                 >
                   <FormControl>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a role">
+                      <SelectValue>
                         {field.value && (
                           <span className="truncate">
                             {roles.find((role) => role.name === field.value)?.name}
@@ -223,7 +219,7 @@ export function UserForm({ roles, branches, onSuccess, initialData }: UserFormPr
                 >
                   <FormControl>
                     <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select a branch">
+                      <SelectValue>
                         {field.value && (
                           <span className="truncate">
                             {branches.find((branch) => branch.id === field.value)?.name}

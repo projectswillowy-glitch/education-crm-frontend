@@ -163,7 +163,6 @@ export function InvoiceFormDialog({
                   <FormControl>
                     <Textarea
                       {...field}
-                      placeholder="Enter client name, address, and contact information\n\nExample:\nABC Company Ltd.\n123 Business Street\nCity, State 12345\nPhone: (555) 123-4567\nEmail: contact@abccompany.com"
                       className="min-h-[120px]"
                     />
                   </FormControl>
@@ -191,7 +190,7 @@ export function InvoiceFormDialog({
                               !field.value && 'text-muted-foreground'
                             )}
                           >
-                            {field.value ? format(field.value, 'PPP') : <span>Pick a date</span>}
+                            {field.value ? format(field.value, 'PPP') : null}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
                         </FormControl>
@@ -230,9 +229,7 @@ export function InvoiceFormDialog({
                           >
                             {field.value ? (
                               format(field.value, 'PPP')
-                            ) : (
-                              <span>Pick a due date</span>
-                            )}
+                            ) : null}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
                         </FormControl>
@@ -267,7 +264,6 @@ export function InvoiceFormDialog({
                         step="0.01"
                         min="0"
                         max="1"
-                        placeholder="0.18"
                         {...field}
                         onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                         className="pr-8"
@@ -297,7 +293,6 @@ export function InvoiceFormDialog({
                       type="number"
                       step="0.01"
                       min="0"
-                      placeholder="0.00"
                       {...field}
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                     />
@@ -319,7 +314,6 @@ export function InvoiceFormDialog({
                       type="number"
                       step="0.01"
                       min="0"
-                      placeholder="0.00"
                       {...field}
                       onChange={(e) => field.onChange(parseFloat(e.target.value) || 0)}
                     />
@@ -339,7 +333,6 @@ export function InvoiceFormDialog({
                   <FormControl>
                     <Textarea
                       {...field}
-                      placeholder="Any additional notes or terms and conditions..."
                       className="min-h-[80px]"
                     />
                   </FormControl>

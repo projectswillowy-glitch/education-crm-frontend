@@ -2,23 +2,12 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { IconDots, IconFolder, IconShare3, IconTrash } from '@tabler/icons-react';
-
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuSeparator,
-  DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import {
   SidebarGroup,
   SidebarGroupLabel,
   SidebarMenu,
-  SidebarMenuAction,
   SidebarMenuButton,
   SidebarMenuItem,
-  useSidebar,
 } from '@/components/ui/sidebar';
 import type { NavItem } from '@/types/navigation';
 
@@ -31,12 +20,10 @@ export function NavAdmin({ items }: NavAdminProps) {
 
   return (
     <SidebarGroup>
-      <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/60 px-3">
-        Administration
-      </SidebarGroupLabel>
-      <SidebarMenu className="gap-1">
+      <SidebarGroupLabel>Administration</SidebarGroupLabel>
+      <SidebarMenu>
         {items.map((item) => {
-          const isActive = pathname === item.url || (item.url !== '/dashboard' && pathname.startsWith(item.url));
+          const isActive = pathname === item.url || pathname.startsWith(`${item.url}/`);
 
           return (
             <SidebarMenuItem key={item.title}>
@@ -44,11 +31,10 @@ export function NavAdmin({ items }: NavAdminProps) {
                 asChild
                 isActive={isActive}
                 tooltip={item.title}
-                className="font-medium text-sidebar-foreground/90 transition-colors hover:bg-sidebar-accent hover:text-sidebar-accent-foreground data-[active=true]:bg-sidebar-accent data-[active=true]:text-sidebar-accent-foreground data-[active=true]:font-semibold"
               >
-                <Link href={item.url}>
-                  {item.icon && <item.icon className="size-4.5 shrink-0 opacity-80" />}
-                  <span className="text-sm">{item.title}</span>
+                <Link href={item.url} aria-label={item.title} aria-current={isActive ? 'page' : undefined}>
+                  {item.icon && <item.icon stroke={1.7} aria-hidden="true" />}
+                  <span className="min-w-0 flex-1 truncate group-data-[collapsible=icon]:hidden">{item.title}</span>
                 </Link>
               </SidebarMenuButton>
             </SidebarMenuItem>

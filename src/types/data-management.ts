@@ -6,11 +6,14 @@ export interface Role {
   updatedAt: Date;
 }
 
+export type StudentType = "Domestic" | "International";
+
 export interface Course {
   id: string;
   name: string;
   description?: string;
   duration?: string;
+  studentType?: StudentType | null;
   courseFee?: number | null;
   admissionFee?: number | null;
   semesterFee?: number | null;
@@ -78,6 +81,7 @@ export interface CreateCourseInput {
   name: string;
   description?: string;
   duration?: string;
+  studentType?: StudentType | null;
   courseFee?: number | null;
   admissionFee?: number | null;
   semesterFee?: number | null;

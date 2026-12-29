@@ -13,20 +13,6 @@ export interface ReportsStats {
       type: 'up' | 'down';
     };
   };
-  pendingFollowUps: {
-    count: number;
-    trend: {
-      value: string;
-      type: 'up' | 'down';
-    };
-  };
-  todaysCalls: {
-    count: number;
-    trend: {
-      value: string;
-      type: 'up' | 'down';
-    };
-  };
 }
 
 export interface EnquiryStatusDistribution {
@@ -90,12 +76,8 @@ export interface TelecallerPerformanceMetrics {
   telecallerId: string;
   telecallerName: string;
   totalEnquiries: number;
-  callsMade: number;
   conversions: number;
   conversionRate: number;
-  averageCallDuration: number;
-  followUpCompletion: number;
-  responseTime: number; // in hours
   period: DateRangeFilter;
 }
 

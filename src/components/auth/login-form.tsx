@@ -16,7 +16,8 @@ import {
   FormMessage,
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import Image from 'next/image';
+import { APP_CONFIG } from '@/config/app';
 import { ErrorMessage } from '@/components/ui/error-message';
 
 import type { LoginData } from '@/types/auth';
@@ -56,16 +57,19 @@ export function LoginForm() {
   };
 
   return (
-    <Card className="w-full max-w-md">
-      <CardHeader className="space-y-1">
-        <CardTitle className="text-2xl font-bold text-center">Sign in to CRM</CardTitle>
-        <CardDescription className="text-center">
-          Enter your email and password to access your account
-        </CardDescription>
-      </CardHeader>
-      <CardContent>
+    <section className="w-full max-w-sm" aria-labelledby="login-heading">
+      <div className="mb-14 flex items-center justify-center gap-3">
+        <Image src="/favicon.svg" width={36} height={36} alt="" />
+        <span className="text-lg font-semibold tracking-tight">{APP_CONFIG.name}</span>
+      </div>
+      <h1 id="login-heading" className="text-center text-3xl font-semibold tracking-tight text-foreground">
+        Welcome back
+      </h1>
+      <p className="mt-3 mb-9 text-center text-sm leading-6 text-muted-foreground">
+        Sign in to continue managing your students, courses, and admissions.
+      </p>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
             <FormField
               control={form.control}
               name="email"
@@ -74,8 +78,8 @@ export function LoginForm() {
                   <FormLabel>Email</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Enter your email"
                       type="email"
+                      className="h-12 rounded-xl bg-background/40 px-4"
                       autoComplete="email"
                       disabled={isLoading}
                       {...field}
@@ -93,8 +97,8 @@ export function LoginForm() {
                   <FormLabel>Password</FormLabel>
                   <FormControl>
                     <Input
-                      placeholder="Enter your password"
                       type="password"
+                      className="h-12 rounded-xl bg-background/40 px-4"
                       autoComplete="current-password"
                       disabled={isLoading}
                       {...field}
@@ -107,12 +111,11 @@ export function LoginForm() {
 
             <ErrorMessage message={errorMessage} />
 
-            <Button type="submit" className="w-full" disabled={isLoading}>
+            <Button type="submit" className="mt-2 h-12 w-full rounded-xl text-sm font-semibold" disabled={isLoading}>
               {isLoading ? 'Signing in...' : 'Sign in'}
             </Button>
           </form>
         </Form>
-      </CardContent>
-    </Card>
+    </section>
   );
 }

@@ -4,6 +4,7 @@ import { IconDotsVertical, IconLogout, IconUserCircle } from '@tabler/icons-reac
 import { useAction } from 'next-safe-action/hooks';
 import { logoutAction } from '@/lib/actions/auth';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -30,6 +31,7 @@ interface NavUserProps {
 
 export function NavUser({ user }: NavUserProps) {
   const { isMobile } = useSidebar();
+  const pathname = usePathname();
   const { execute: executeLogout, isExecuting: isLoggingOut } = useAction(logoutAction);
 
   const initials = getInitials(user.name);
@@ -45,17 +47,19 @@ export function NavUser({ user }: NavUserProps) {
           <DropdownMenuTrigger asChild>
             <SidebarMenuButton
               size="lg"
-              className="data-[state=open]:bg-sidebar-accent data-[state=open]:text-sidebar-accent-foreground"
+              isActive={pathname === '/profile'}
+              aria-label={`Account menu for ${user.name}`}
+              className="group/account h-14 gap-2.5 px-2.5 data-[active=false]:data-[state=open]:bg-sidebar-accent"
             >
-              <Avatar className="h-8 w-8 rounded-lg">
+              <Avatar className="size-9 shrink-0 rounded-full">
                 <AvatarImage src={user.image || undefined} alt={user.name} />
-                <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
+                <AvatarFallback className="rounded-full bg-accent font-semibold text-accent-foreground">{initials}</AvatarFallback>
               </Avatar>
-              <div className="grid flex-1 text-left text-sm leading-tight">
-                <span className="truncate font-medium">{user.name}</span>
-                <span className="text-muted-foreground truncate text-xs">{user.email}</span>
+              <div className="grid min-w-0 flex-1 gap-0.5 text-left text-sm leading-tight group-data-[collapsible=icon]:hidden">
+                <span className="truncate font-semibold text-foreground group-data-[active=true]/account:text-sidebar-primary-foreground">{user.name}</span>
+                <span className="truncate text-xs opacity-75">{user.email}</span>
               </div>
-              <IconDotsVertical className="ml-auto size-4" />
+              <IconDotsVertical className="!size-4 group-data-[collapsible=icon]:hidden" stroke={1.7} aria-hidden="true" />
             </SidebarMenuButton>
           </DropdownMenuTrigger>
           <DropdownMenuContent
@@ -66,9 +70,9 @@ export function NavUser({ user }: NavUserProps) {
           >
             <DropdownMenuLabel className="p-0 font-normal">
               <div className="flex items-center gap-2 px-1 py-1.5 text-left text-sm">
-                <Avatar className="h-8 w-8 rounded-lg">
+                <Avatar className="size-9 rounded-full">
                   <AvatarImage src={user.image || undefined} alt={user.name} />
-                  <AvatarFallback className="rounded-lg">{initials}</AvatarFallback>
+                  <AvatarFallback className="rounded-full bg-accent font-semibold text-accent-foreground">{initials}</AvatarFallback>
                 </Avatar>
                 <div className="grid flex-1 text-left text-sm leading-tight">
                   <span className="truncate font-medium">{user.name}</span>

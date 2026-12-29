@@ -141,7 +141,7 @@ export default function InvoiceDetailPage() {
   // Loading skeleton
   if (isLoading) {
     return (
-      <div className="@container/main flex flex-1 flex-col gap-6 p-4 md:p-6">
+      <div className="@container/main mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         {/* Header Skeleton */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-4">
@@ -196,7 +196,7 @@ export default function InvoiceDetailPage() {
 
   if (!invoice) {
     return (
-      <div className="@container/main flex flex-1 flex-col gap-6 p-4 md:p-6">
+      <div className="@container/main mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <div className="flex items-center justify-center py-24">
           <div className="text-center space-y-3">
             <Receipt className="mx-auto h-12 w-12 text-muted-foreground" />
@@ -218,7 +218,7 @@ export default function InvoiceDetailPage() {
   const StatusIcon = statusConfig.icon;
 
   return (
-    <div className="relative @container/main flex flex-1 flex-col gap-6 p-4 md:p-6">
+    <div className="relative @container/main mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
       {/* Enhanced Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-4">
@@ -232,7 +232,7 @@ export default function InvoiceDetailPage() {
           </Button>
           <div className="space-y-1">
             <div className="flex items-center flex-wrap gap-3">
-              <h1 className="text-2xl font-bold tracking-tight">Invoice {invoice.invoiceNumber}</h1>
+              <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">Invoice {invoice.invoiceNumber}</h1>
               <Badge variant="outline" className={`${statusConfig.color} border px-2.5 py-1`}>
                 <StatusIcon className="mr-1.5 h-3 w-3" />
                 {statusConfig.label}

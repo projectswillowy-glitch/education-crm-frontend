@@ -1,6 +1,8 @@
 'use client';
 
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
+import { useEffect } from 'react';
 import { IconInnerShadowTop } from '@tabler/icons-react';
 
 import { NavAdmin } from '@/components/nav-admin';
@@ -15,68 +17,66 @@ import {
   SidebarMenu,
   SidebarMenuButton,
   SidebarMenuItem,
+  useSidebar,
 } from '@/components/ui/sidebar';
-import { SIDEBAR_DATA, COMPANY_INFO } from '@/constants/navigation';
+import { studentSections, SIDEBAR_DATA, COMPANY_INFO } from '@/constants/navigation';
 import type { UserProfile } from '@/types/user';
 
 interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
   user?: UserProfile;
   counts?: {
     enquiries?: number;
-    jobOrdersPending?: number;
-    followUps?: number;
   };
 }
 
 export function AppSidebar({ user, counts, ...props }: AppSidebarProps) {
+  const pathname = usePathname();
+  const { setOpenMobile } = useSidebar();
+
+  useEffect(() => {
+    setOpenMobile(false);
+  }, [pathname, setOpenMobile]);
+
   const navMainWithCounts = SIDEBAR_DATA.navMain.map((item) => {
     if (item.title === 'Enquiries' && counts?.enquiries) {
       return { ...item, badge: counts.enquiries };
-    }
-    if (item.title === 'Job Orders') {
-      return {
-        ...item,
-        items: item.items?.map((subItem) => {
-          if (subItem.title === 'Pending' && counts?.jobOrdersPending) {
-            return { ...subItem, badge: counts.jobOrdersPending };
-          }
-          return subItem;
-        }),
-      };
-    }
-    if (item.title === 'Follow-ups' && counts?.followUps) {
-      return { ...item, badge: counts.followUps };
     }
     return item;
   });
 
   return (
-    <Sidebar collapsible="icon" className="border-r border-border/70" {...props}>
-      <SidebarHeader className="border-b border-border/60 py-3">
+    <Sidebar collapsible="icon" className="border-sidebar-border" {...props}>
+      <SidebarHeader className="mx-3 border-b border-sidebar-border px-0 py-4">
         <SidebarMenu>
           <SidebarMenuItem>
-            <SidebarMenuButton asChild size="lg" className="hover:bg-transparent">
-              <Link href="/dashboard" className="flex items-center gap-2.5">
-                <div className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-xs">
-                  <IconInnerShadowTop className="size-5" />
-                </div>
-                <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="text-sm font-bold tracking-tight text-foreground">{COMPANY_INFO.name}</span>
-                  <span className="text-[11px] text-muted-foreground font-normal">CRM Workspace</span>
-                </div>
+            <SidebarMenuButton asChild size="lg" className="rounded-xl px-2 hover:bg-transparent">
+              <Link href="/dashboard" aria-label={COMPANY_INFO.name}>
+                <span className="flex size-8 shrink-0 items-center justify-center text-chart-1">
+                  <IconInnerShadowTop className="size-8" stroke={2} aria-hidden="true" />
+                </span>
+                <span className="truncate text-lg font-bold tracking-tight text-foreground group-data-[collapsible=icon]:hidden">
+                  {COMPANY_INFO.name}
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
       </SidebarHeader>
-      <SidebarContent>
-        <NavMain items={navMainWithCounts} />
-        {user?.role === 'admin' && <NavAdmin items={SIDEBAR_DATA.admin} />}
-        {user?.role !== 'telecaller' && (
-          <NavSecondary items={SIDEBAR_DATA.navSecondary} className="mt-auto" />
-        )}
+      <SidebarContent className="py-2">
+        <nav aria-label="CRM navigation" className="flex flex-col gap-2">
+          <NavMain items={navMainWithCounts} />
+          {studentSections.map(section => (
+            <NavMain key={section.title} label={section.title} items={section.items} />
+          ))}
+          {user?.role === 'admin' && <NavAdmin items={SIDEBAR_DATA.admin} />}
+          {user?.role !== 'telecaller' && <NavSecondary items={SIDEBAR_DATA.navSecondary} />}
+        </nav>
       </SidebarContent>
-      <SidebarFooter>{user && <NavUser user={user} />}</SidebarFooter>
+      {user && (
+        <SidebarFooter className="mx-3 border-t border-sidebar-border px-0 py-3">
+          <NavUser user={user} />
+        </SidebarFooter>
+      )}
     </Sidebar>
   );
 }

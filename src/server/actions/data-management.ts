@@ -23,6 +23,12 @@ interface ActionResponse<T = unknown> {
   data?: T;
 }
 
+export async function getDataManagementPage(tab: string, page: number, search: string) {
+  return backendFetch<ActionResponse & { total: number }>('/api/v1/workflows/data-management/listPage', {
+    method: 'POST', body: JSON.stringify({ tab, page, search }),
+  });
+}
+
 export async function getAllRoles(): Promise<ActionResponse> {
   return backendFetch('/api/v1/workflows/data-management/getAllRoles', { method: 'POST', body: JSON.stringify({}) });
 }
@@ -82,6 +88,15 @@ export async function deleteCourse(input: DeleteInput): Promise<ActionResponse> 
     body: JSON.stringify({ input }),
   });
   revalidatePath('/admin/data-management');
+  return res;
+}
+
+export async function deleteUnusedCourse(input: DeleteInput): Promise<ActionResponse> {
+  const res = await backendFetch<ActionResponse>('/api/v1/workflows/data-management/deleteUnusedCourse', {
+    method: 'POST',
+    body: JSON.stringify({ input }),
+  });
+  if (res.success) revalidatePath('/admin/data-management');
   return res;
 }
 

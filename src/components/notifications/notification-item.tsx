@@ -1,7 +1,7 @@
 'use client';
 
 import { formatDistanceToNow } from 'date-fns';
-import { Bell, Briefcase, Calendar, Check, Info, UserPlus } from 'lucide-react';
+import { Bell, Check, Info, UserPlus } from 'lucide-react';
 import Link from 'next/link';
 
 import { cn } from '@/lib/utils';
@@ -67,7 +67,7 @@ export function NotificationItem({
                             Mark as read
                         </Button>
                     )}
-                    {notification.link && (
+                    {notification.link && !/^\/(?:enquiries\/job-orders|follow-ups|call-register|services)(?:[/?#]|$)/.test(notification.link) && (
                         <Link
                             href={notification.link}
                             className="text-xs text-muted-foreground underline-offset-4 hover:underline"
@@ -89,10 +89,6 @@ function getIcon(type: NotificationType) {
     switch (type) {
         case 'ENQUIRY_ASSIGNED':
             return UserPlus;
-        case 'JOB_ORDER_ASSIGNED':
-            return Briefcase;
-        case 'FOLLOW_UP_ASSIGNED':
-            return Calendar;
         default:
             return Bell;
     }

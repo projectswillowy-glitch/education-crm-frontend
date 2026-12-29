@@ -108,7 +108,7 @@ export default function ProposalDetailPage() {
     };
 
     if (isLoading) {
-        return <div className="p-6 text-center text-gray-500">Loading proposal details...</div>;
+        return <div className="p-6 text-center text-muted-foreground">Loading proposal details...</div>;
     }
 
     if (!proposal) {
@@ -116,7 +116,7 @@ export default function ProposalDetailPage() {
     }
 
     return (
-        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 max-w-5xl mx-auto w-full">
+        <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
             <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
                 <div className="flex items-center gap-4">
                     <Button variant="outline" size="icon" onClick={() => router.back()}>
@@ -124,7 +124,7 @@ export default function ProposalDetailPage() {
                     </Button>
                     <div>
                         <div className="flex flex-wrap items-center gap-2">
-                            <h1 className="text-2xl md:text-3xl font-bold text-gray-900">{proposal.proposalNo}</h1>
+                            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">{proposal.proposalNo}</h1>
                             <Badge className={getStatusColor(proposal.status)}>{proposal.status}</Badge>
                         </div>
                         <p className="text-sm md:text-base text-gray-600">Created on {new Date(proposal.createdAt).toLocaleDateString()}</p>
@@ -140,8 +140,8 @@ export default function ProposalDetailPage() {
                             value={proposal.status}
                             onValueChange={(value) => handleStatusChange(value as ProposalStatus)}
                         >
-                            <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select status" />
+                            <SelectTrigger className="w-full" aria-label="status">
+                                <SelectValue />
                             </SelectTrigger>
                             <SelectContent>
                                 {Object.values(ProposalStatus).map((status) => (
@@ -242,18 +242,18 @@ export default function ProposalDetailPage() {
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div>
-                                <div className="text-sm font-medium text-gray-500">Name</div>
+                                <div className="text-sm font-medium text-muted-foreground">Name</div>
                                 <div className="text-base">{proposal.clientName}</div>
                             </div>
                             {proposal.clientEmail && (
                                 <div>
-                                    <div className="text-sm font-medium text-gray-500">Email</div>
+                                    <div className="text-sm font-medium text-muted-foreground">Email</div>
                                     <div className="text-base">{proposal.clientEmail}</div>
                                 </div>
                             )}
                             {proposal.clientPhone && (
                                 <div>
-                                    <div className="text-sm font-medium text-gray-500">Phone</div>
+                                    <div className="text-sm font-medium text-muted-foreground">Phone</div>
                                     <div className="text-base">{proposal.clientPhone}</div>
                                 </div>
                             )}
@@ -267,15 +267,15 @@ export default function ProposalDetailPage() {
                         </CardHeader>
                         <CardContent className="space-y-4">
                             <div>
-                                <div className="text-sm font-medium text-gray-500">Proposal ID</div>
+                                <div className="text-sm font-medium text-muted-foreground">Proposal ID</div>
                                 <div className="text-sm font-mono text-muted-foreground">{proposal.id}</div>
                             </div>
                             <div>
-                                <div className="text-sm font-medium text-gray-500">Created By</div>
+                                <div className="text-sm font-medium text-muted-foreground">Created By</div>
                                 <div className="text-base">{proposal.createdByUser || 'Unknown'}</div>
                             </div>
                             <div>
-                                <div className="text-sm font-medium text-gray-500">Last Updated</div>
+                                <div className="text-sm font-medium text-muted-foreground">Last Updated</div>
                                 <div className="text-sm text-muted-foreground">{new Date(proposal.updatedAt).toLocaleDateString()}</div>
                             </div>
                         </CardContent>

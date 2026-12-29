@@ -98,7 +98,7 @@ export default function ExpenseDetailPage({ params }: ExpenseDetailPageProps) {
 
   if (isLoading) {
     return (
-      <div className="@container/main flex flex-1 flex-col gap-6 p-4 md:p-6">
+      <div className="@container/main mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => router.back()}>
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -114,7 +114,7 @@ export default function ExpenseDetailPage({ params }: ExpenseDetailPageProps) {
 
   if (!expense) {
     return (
-      <div className="@container/main flex flex-1 flex-col gap-6 p-4 md:p-6">
+      <div className="@container/main mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <div className="flex items-center gap-4">
           <Button variant="ghost" size="sm" onClick={() => router.back()}>
             <ArrowLeft className="mr-2 h-4 w-4" />
@@ -134,7 +134,7 @@ export default function ExpenseDetailPage({ params }: ExpenseDetailPageProps) {
   }
 
   return (
-    <div className="@container/main flex flex-1 flex-col gap-6 p-4 md:p-6">
+    <div className="@container/main mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -143,7 +143,7 @@ export default function ExpenseDetailPage({ params }: ExpenseDetailPageProps) {
             Back
           </Button>
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">Expense Details</h1>
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">Expense Details</h1>
             <p className="text-gray-600">View and manage expense information</p>
           </div>
         </div>

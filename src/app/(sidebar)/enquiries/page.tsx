@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,8 +59,12 @@ import { Branch } from '@/types/data-management';
 
 export default function EnquiriesPage() {
   const router = useRouter();
+  const searchParams = useSearchParams();
   const isMobile = useIsMobile();
   const { data: session } = authClient.useSession();
+  const myEnquiries = searchParams.get('assigned') === 'me';
+  const confirmedOnly = searchParams.get('status') === 'confirmed';
+  const assigneeId = myEnquiries ? session?.user?.id : undefined;
   const userRole = session?.user?.role?.toLowerCase();
   const canAssign = userRole === 'admin' || userRole === 'manager';
 
@@ -119,7 +123,7 @@ export default function EnquiriesPage() {
   // Reset page to 1 when filters or debounced search change
   useEffect(() => {
     setCurrentPage(1);
-  }, [debouncedSearch, filterBranchId, filterAssigned, pageSize]);
+  }, [debouncedSearch, filterBranchId, filterAssigned, pageSize, myEnquiries, confirmedOnly]);
 
   // Fetch branches
   useEffect(() => {
@@ -134,12 +138,16 @@ export default function EnquiriesPage() {
 
   // Fetch enquiries
   const fetchEnquiriesData = useCallback(async () => {
+    if (myEnquiries && !assigneeId) return;
+
     setIsLoading(true);
     try {
       const result = await getEnquiries({
         page: currentPage,
         limit: pageSize,
         search: debouncedSearch.trim() || undefined,
+        assignedToUserId: assigneeId,
+        status: confirmedOnly ? ['CONFIRMED'] : undefined,
         branchId: filterBranchId !== 'all' ? filterBranchId : undefined,
         isAssigned: filterAssigned === 'all' ? undefined : filterAssigned === 'assigned',
       });
@@ -155,7 +163,7 @@ export default function EnquiriesPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, pageSize, debouncedSearch, filterBranchId, filterAssigned]);
+  }, [currentPage, pageSize, debouncedSearch, filterBranchId, filterAssigned, myEnquiries, assigneeId, confirmedOnly]);
 
   // Fetch enquiries on component mount and when filters change
   useEffect(() => {
@@ -254,18 +262,10 @@ export default function EnquiriesPage() {
   return (
     <PageContainer>
       <PageHeader
-        title="Enquiries"
-        description="Manage, assign, and track all incoming lead enquiries"
+        title={myEnquiries ? 'My enquiries' : confirmedOnly ? 'Interested leads' : 'Enquiries'}
+        description={myEnquiries ? 'Enquiries assigned to you' : confirmedOnly ? 'Confirmed enquiries' : 'Manage, assign, and track all incoming lead enquiries'}
         actions={
           <div className="flex items-center gap-2">
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => router.push('/enquiries/job-orders')}
-            >
-              <Briefcase className="mr-1.5 h-4 w-4" />
-              Job Orders
-            </Button>
             <ImportLeadsDialog branches={branches} onSuccess={refreshEnquiries} />
             <EnquiryFormDialog branches={branches} mode="create" onSuccess={refreshEnquiries} />
           </div>
@@ -273,13 +273,13 @@ export default function EnquiriesPage() {
       />
 
       {/* Filters and Search Bar */}
-      <Card className="border border-border/80 shadow-xs">
+      <Card className="gap-0 py-0">
         <CardContent className="p-4">
           <div className="flex flex-col gap-3 md:flex-row md:items-center">
             <div className="relative flex-1">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
               <Input
-                placeholder="Search candidate name, phone, or email..."
+                aria-label="Search candidate name, phone, or email"
                 className="pl-8.5 h-9 text-sm"
                 value={search}
                 onChange={(e) => handleSearchChange(e.target.value)}
@@ -297,8 +297,8 @@ export default function EnquiriesPage() {
                   }}
                   disabled={isBulkSelectionEnabled}
                 >
-                  <SelectTrigger className="h-9">
-                    <SelectValue placeholder="All Branches" />
+                  <SelectTrigger className="h-9" aria-label="Branches">
+                    <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="all">All Branches</SelectItem>
@@ -322,8 +322,8 @@ export default function EnquiriesPage() {
                 }}
                 disabled={isBulkSelectionEnabled}
               >
-                <SelectTrigger className="h-9">
-                  <SelectValue placeholder="Assignment" />
+                <SelectTrigger className="h-9" aria-label="Assignment">
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Status</SelectItem>
@@ -358,7 +358,7 @@ export default function EnquiriesPage() {
       </Card>
 
       {/* Enquiries Table Card */}
-      <Card className="border border-border/80 shadow-xs overflow-hidden">
+      <Card className="gap-0 overflow-hidden py-0">
         <CardHeader className="py-4 px-6 border-b border-border/60 bg-card">
           <div className="flex items-center justify-between">
             <div>

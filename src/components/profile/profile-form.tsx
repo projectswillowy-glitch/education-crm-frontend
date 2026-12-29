@@ -70,7 +70,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
             <FormItem>
               <FormLabel>Full Name</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your name" {...field} disabled={isExecuting} />
+                <Input {...field} disabled={isExecuting} />
               </FormControl>
               <FormDescription>
                 This is your public display name.
@@ -86,7 +86,7 @@ export function ProfileForm({ user }: ProfileFormProps) {
             <FormItem>
               <FormLabel>Email</FormLabel>
               <FormControl>
-                <Input placeholder="Enter your email" {...field} disabled={isExecuting} />
+                <Input {...field} disabled={isExecuting} />
               </FormControl>
               <FormDescription>
                 We&apos;ll use this to contact you if you need to reset your password.

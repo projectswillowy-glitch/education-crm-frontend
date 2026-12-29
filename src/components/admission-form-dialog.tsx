@@ -1,7 +1,10 @@
 "use client";
 
+import { getBranches } from "@/server/actions/enquiry-action";
+import type { StudentType } from "@/types/data-management";
+import { studentLabels, type StudentProfile } from "@/types/admission";
 import { useState, useEffect } from "react";
-import { useForm } from "react-hook-form";
+import { useForm, type FieldPath } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { useAction } from "next-safe-action/hooks";
@@ -66,6 +69,7 @@ import { Enquiry } from "@/types/enquiry";
 import { authClient } from "@/lib/auth-client";
 
 interface SimpleCourse {
+  studentType?: string | null;
   id: string;
   name: string;
   description?: string | null;
@@ -76,6 +80,7 @@ interface SimpleCourse {
 }
 
 interface AdmissionFormDialogProps {
+  fixedStudentType?: StudentType;
   courses: SimpleCourse[];
   enquirySources: EnquirySource[];
   mode?: "create" | "edit";
@@ -87,11 +92,50 @@ interface AdmissionFormDialogProps {
   onOpenChange?: (open: boolean) => void;
 }
 
+const profileSchema = z.object({
+  firstName: z.string().trim().min(1, "First name is required"),
+  middleName: z.string().trim().optional(),
+  lastName: z.string().trim().optional(),
+  aadhaarNumber: z.string().trim().optional(),
+  mobileCountryCode: z.string().trim().optional(),
+  whatsappCountryCode: z.string().trim().optional(),
+  whatsappNumber: z.string().trim().optional(),
+  alternateContact: z.string().trim().optional(),
+  country: z.string().trim().optional(),
+  state: z.string().trim().optional(),
+  city: z.string().trim().optional(),
+  fatherName: z.string().trim().optional(),
+  motherName: z.string().trim().optional(),
+  community: z.string().trim().optional(),
+  otherDetails: z.string().trim().optional(),
+  interestedStudyLevel: z.string().trim().optional(),
+  courseInterest: z.string().trim().optional(),
+  otherServices: z.string().trim().optional(),
+  currentCourse: z.string().trim().optional(),
+  workExperience: z.string().trim().optional(),
+  leadSourceDetails: z.string().trim().optional(),
+  campaign: z.string().trim().optional(),
+  branchId: z.string().min(1, "Please select a branch"),
+  studentType: z.string().refine(value => ["Domestic", "International"].includes(value), "Select a student type"),
+});
+
+function profileDefaults(name: string, branchId: string, studentType: string, profile?: StudentProfile | null) {
+  const values = Object.fromEntries(
+    Object.keys(studentLabels).map(key => [key, profile?.[key as keyof typeof studentLabels] ?? ""])
+  );
+  return {
+    ...values,
+    firstName: profile?.firstName || name,
+    branchId: profile?.branchId || branchId,
+    studentType: profile?.studentType || studentType,
+  };
+}
+
 // Basic form schema matching backend inputs without duplicated complexity
 const admissionFormSchema = z.object({
-  candidateName: z.string().min(1, "Candidate name is required"),
+  profile: profileSchema,
   mobileNumber: z.string().min(10, "Valid mobile number is required"),
-  email: z.string().email("Please enter a valid email address").optional().or(z.literal("")),
+  email: z.string().email("Please enter a valid email address"),
   gender: z.nativeEnum(AdmissionGender).optional(),
   agentName: z.string().optional(),
   agentCommission: z.number().min(0).optional(),
@@ -110,6 +154,7 @@ const admissionFormSchema = z.object({
 type AdmissionFormValues = z.infer<typeof admissionFormSchema>;
 
 export function AdmissionFormDialog({
+  fixedStudentType,
   courses,
   enquirySources,
   mode = "create",
@@ -163,12 +208,35 @@ export function AdmissionFormDialog({
   ];
   const stepIcons = [User, GraduationCap, GraduationCap, Eye];
 
+  const [branches, setBranches] = useState<{ id: string; name: string }[]>([]);
+  useEffect(() => {
+    if (!isOpen) return;
+    let active = true;
+    getBranches({}).then(result => {
+      if (!active) return;
+      const response = result?.data as { data?: { id: string; name: string }[] };
+      setBranches(response?.data ?? []);
+      if (!response?.data) toast.error("Could not load branches");
+    }).catch(() => toast.error("Could not load branches"));
+    return () => { active = false; };
+  }, [isOpen]);
+
+  const initialCourse = courses.find(course =>
+    course.id === (admission?.courseId || enquiryData?.preferredCourse?.id)
+  );
+
+  const defaultStudentType = fixedStudentType || initialCourse?.studentType || "";
+
   // Form setup with Zod validation
   const form = useForm<AdmissionFormValues>({
     resolver: zodResolver(admissionFormSchema),
     defaultValues: {
-      candidateName:
+      profile: profileDefaults(
         admission?.candidateName || enquiryData?.candidateName || "",
+        enquiryData?.branchId || "",
+        defaultStudentType,
+        admission?.profile
+      ),
       mobileNumber: admission?.mobileNumber || enquiryData?.phone || "",
       email: admission?.email || enquiryData?.email || "",
       gender: admission?.gender || undefined,
@@ -183,7 +251,7 @@ export function AdmissionFormDialog({
       percentageCGPA: admission?.percentageCGPA || "",
       instituteName: admission?.instituteName || "",
       additionalNotes: admission?.additionalNotes || "",
-      courseId: admission?.courseId || enquiryData?.preferredCourse?.id || "",
+      courseId: initialCourse?.studentType ? initialCourse.id : "",
       createdAt: admission?.createdAt
         ? new Date(admission.createdAt)
         : undefined,
@@ -199,7 +267,7 @@ export function AdmissionFormDialog({
     {
       onSuccess: async ({ data }) => {
         if (data?.success) {
-          toast.success(data.message || "Admission created successfully!");
+          toast.success(data.message || "Student added successfully!");
 
           // Update enquiry status to ENROLLED if this admission was created from an enquiry
           if (enquiryData && enquiryData.id) {
@@ -224,12 +292,12 @@ export function AdmissionFormDialog({
           form.reset();
           onSuccess?.();
         } else {
-          toast.error(data?.message || "Failed to create admission");
+          toast.error(data?.message || "Failed to add student");
         }
       },
       onError: ({ error }) => {
         toast.error(
-          error.serverError || "Failed to create admission. Please try again."
+          error.serverError || "Failed to add student. Please try again."
         );
       },
       onSettled: ({ result }) => {
@@ -258,18 +326,18 @@ export function AdmissionFormDialog({
     {
       onSuccess: ({ data }) => {
         if (data?.success) {
-          toast.success(data.message || "Admission updated successfully!");
+          toast.success(data.message || "Student updated successfully!");
           setIsOpen(false);
           setCurrentStep(0);
           form.reset();
           onSuccess?.();
         } else {
-          toast.error(data?.message || "Failed to update admission");
+          toast.error(data?.message || "Failed to update student");
         }
       },
       onError: ({ error }) => {
         toast.error(
-          error.serverError || "Failed to update admission. Please try again."
+          error.serverError || "Failed to update student. Please try again."
         );
       },
       onSettled: ({ result }) => {
@@ -299,7 +367,7 @@ export function AdmissionFormDialog({
   useEffect(() => {
     if (enquiryData && isOpen) {
       form.reset({
-        candidateName: enquiryData.candidateName || "",
+        profile: profileDefaults(enquiryData.candidateName || "", enquiryData.branchId || "", defaultStudentType),
         mobileNumber: enquiryData.phone || "",
         email: enquiryData.email || "",
         gender: undefined,
@@ -313,16 +381,18 @@ export function AdmissionFormDialog({
         additionalNotes: enquiryData.notes
           ? `Notes from enquiry: ${enquiryData.notes}`
           : "",
-        courseId: enquiryData.preferredCourse?.id || "",
+        courseId: initialCourse?.studentType ? initialCourse.id : "",
       });
     }
-  }, [enquiryData, isOpen, form]);
+  }, [enquiryData, isOpen, form, initialCourse, defaultStudentType]);
 
   // Watch form values for dynamic behavior
+  const studentType = form.watch("profile.studentType");
+  const matchingCourses = courses.filter(course => studentType && course.studentType === studentType);
   const watchedCourseId = form.watch("courseId");
 
   // Get selected course details
-  const selectedCourse = courses.find(
+  const selectedCourse = matchingCourses.find(
     (course) => course.id === watchedCourseId
   );
 
@@ -331,9 +401,10 @@ export function AdmissionFormDialog({
 
   // Step validation functions
   const validateStep = async (stepIndex: number): Promise<boolean> => {
-    const fieldsToValidate: { [key: number]: (keyof AdmissionFormValues)[] } = {
+    const fieldsToValidate: { [key: number]: FieldPath<AdmissionFormValues>[] } = {
       0: [
-        "candidateName",
+        "profile.firstName",
+        "profile.branchId",
         "mobileNumber",
         "email",
         "gender",
@@ -347,7 +418,7 @@ export function AdmissionFormDialog({
         "percentageCGPA",
         "instituteName",
       ],
-      2: ["courseId"],
+      2: ["profile.studentType", "courseId"],
     };
 
     const fields = fieldsToValidate[stepIndex];
@@ -414,7 +485,6 @@ export function AdmissionFormDialog({
 
     const payload = {
       ...data,
-      email: data.email || undefined,
       leadSource: data.leadSource || undefined,
       lastQualification: data.lastQualification || undefined,
       percentageCGPA: data.percentageCGPA || undefined,
@@ -450,6 +520,31 @@ export function AdmissionFormDialog({
     setIsOpen(newOpen);
   };
 
+  function renderStudentFields(keys: (keyof typeof studentLabels)[]) {
+    return keys.map(key => (
+      <FormField
+        key={key}
+        control={form.control}
+        name={`profile.${key}` as const}
+        render={({ field }) => (
+          <FormItem>
+            <FormLabel>{studentLabels[key]}{key === "firstName" && " *"}</FormLabel>
+            <FormControl>
+              <Input
+                {...field}
+                value={field.value ?? ""}
+                type={key.includes("CountryCode") || key === "whatsappNumber" || key === "alternateContact" ? "tel" : "text"}
+                placeholder={key.includes("CountryCode") ? "+91" : undefined}
+                inputMode={key === "aadhaarNumber" ? "numeric" : undefined}
+              />
+            </FormControl>
+            <FormMessage />
+          </FormItem>
+        )}
+      />
+    ));
+  }
+
   return (
     <Dialog open={isOpen} onOpenChange={handleOpenChange}>
       {trigger !== null && (
@@ -457,7 +552,7 @@ export function AdmissionFormDialog({
           {trigger || (
             <Button className="gap-2">
               <Plus className="h-4 w-4" />
-              {mode === "edit" ? "Edit Admission" : "Create Admission"}
+              {mode === "edit" ? "Edit Student" : "Add Student"}
             </Button>
           )}
         </DialogTrigger>
@@ -465,7 +560,7 @@ export function AdmissionFormDialog({
       <DialogContent className="sm:max-w-screen-sm max-h-[95vh] overflow-hidden flex flex-col">
         <DialogHeader className="pb-4">
           <DialogTitle className="text-2xl font-bold">
-            {mode === "edit" ? "Edit Admission" : "Create New Admission"}
+            {mode === "edit" ? "Edit Student" : "Add Student"}
             {enquiryData && (
               <span className="text-lg font-normal text-blue-600 ml-2">
                 (from enquiry)
@@ -474,10 +569,10 @@ export function AdmissionFormDialog({
           </DialogTitle>
           <DialogDescription>
             {enquiryData
-              ? `Creating admission for ${enquiryData.candidateName} from enquiry. Some fields have been pre-filled.`
+              ? `Creating a student record for ${enquiryData.candidateName} from enquiry. Some fields have been pre-filled.`
               : `Fill in the details to ${
                   mode === "edit" ? "update the" : "create a new"
-                } admission record.`}
+                } student record.`}
           </DialogDescription>
         </DialogHeader>
 
@@ -581,30 +676,7 @@ export function AdmissionFormDialog({
                       )}
                     />
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      <FormField
-                        control={form.control}
-                        name="candidateName"
-                        render={({ field }) => (
-                          <FormItem>
-                            <FormLabel>
-                              Candidate Name *
-                              {enquiryData?.candidateName && (
-                                <Badge
-                                  variant="secondary"
-                                  className="ml-2 text-xs"
-                                >
-                                  From enquiry
-                                </Badge>
-                              )}
-                            </FormLabel>
-                            <FormControl>
-                              <Input placeholder="Enter full name" {...field} />
-                            </FormControl>
-                            <FormMessage />
-                          </FormItem>
-                        )}
-                      />
-
+                      {renderStudentFields(["firstName", "middleName", "lastName", "aadhaarNumber", "mobileCountryCode"])}
                       <FormField
                         control={form.control}
                         name="mobileNumber"
@@ -622,7 +694,7 @@ export function AdmissionFormDialog({
                               )}
                             </FormLabel>
                             <FormControl>
-                              <Input placeholder="+91 9876543210" {...field} />
+                              <Input {...field} />
                             </FormControl>
                             <FormMessage />
                           </FormItem>
@@ -635,7 +707,7 @@ export function AdmissionFormDialog({
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>
-                              Email Address
+                              Email Address *
                               {enquiryData?.email && (
                                 <Badge
                                   variant="secondary"
@@ -648,7 +720,6 @@ export function AdmissionFormDialog({
                             <FormControl>
                               <Input
                                 type="email"
-                                placeholder="example@email.com"
                                 {...field}
                               />
                             </FormControl>
@@ -669,7 +740,7 @@ export function AdmissionFormDialog({
                             >
                               <FormControl>
                                 <SelectTrigger className="w-full">
-                                  <SelectValue placeholder="Select gender" />
+                                  <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
@@ -740,7 +811,7 @@ export function AdmissionFormDialog({
                             >
                               <FormControl>
                                 <SelectTrigger className="w-full">
-                                  <SelectValue placeholder="Select lead source" />
+                                  <SelectValue />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
@@ -760,6 +831,29 @@ export function AdmissionFormDialog({
                       />
                     </div>
 
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {renderStudentFields(["whatsappCountryCode", "whatsappNumber", "alternateContact", "country", "state", "city", "fatherName", "motherName", "community", "otherDetails"])}
+                      <FormField
+                        control={form.control}
+                        name="profile.branchId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Branch *</FormLabel>
+                            <Select value={field.value} onValueChange={field.onChange}>
+                              <FormControl>
+                                <SelectTrigger className="w-full"><SelectValue placeholder="Select branch" /></SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                {branches.map(branch => (
+                                  <SelectItem key={branch.id} value={branch.id}>{branch.name}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
                     <FormField
                       control={form.control}
                       name="address"
@@ -778,7 +872,6 @@ export function AdmissionFormDialog({
                           </FormLabel>
                           <FormControl>
                             <Textarea
-                              placeholder="Enter complete address"
                               className="resize-none"
                               {...field}
                             />
@@ -813,7 +906,6 @@ export function AdmissionFormDialog({
                             <FormLabel>Last Qualification</FormLabel>
                             <FormControl>
                               <Input
-                                placeholder="e.g., B.Tech, BCA, 12th Grade"
                                 {...field}
                               />
                             </FormControl>
@@ -833,7 +925,6 @@ export function AdmissionFormDialog({
                                 type="number"
                                 min="1950"
                                 max={new Date().getFullYear()}
-                                placeholder={`Year of Passing (1950 - ${new Date().getFullYear()})`}
                                 value={field.value ?? ""}
                                 onChange={({ target }) => {
                                   if (target.value === "") {
@@ -858,7 +949,6 @@ export function AdmissionFormDialog({
                             <FormLabel>Percentage/CGPA</FormLabel>
                             <FormControl>
                               <Input
-                                placeholder="e.g., 85%, 8.5 CGPA"
                                 {...field}
                               />
                             </FormControl>
@@ -875,7 +965,6 @@ export function AdmissionFormDialog({
                             <FormLabel>Institute/College Name</FormLabel>
                             <FormControl>
                               <Input
-                                placeholder="Enter institute name"
                                 {...field}
                               />
                             </FormControl>
@@ -885,6 +974,9 @@ export function AdmissionFormDialog({
                       />
                     </div>
 
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {renderStudentFields(["interestedStudyLevel", "courseInterest", "otherServices", "currentCourse", "workExperience", "leadSourceDetails", "campaign"])}
+                    </div>
                     <FormField
                       control={form.control}
                       name="additionalNotes"
@@ -893,7 +985,6 @@ export function AdmissionFormDialog({
                           <FormLabel>Additional Notes (Optional)</FormLabel>
                           <FormControl>
                             <Textarea
-                              placeholder="Any additional educational information, achievements, or special notes"
                               className="min-h-20"
                               {...field}
                             />
@@ -922,12 +1013,34 @@ export function AdmissionFormDialog({
                     <CardContent className="space-y-4">
                       <FormField
                         control={form.control}
+                        name="profile.studentType"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormLabel>Student Type *</FormLabel>
+                            <Select disabled={!!fixedStudentType} value={field.value} onValueChange={value => {
+                              if (value !== field.value) form.setValue("courseId", "", { shouldDirty: true });
+                              field.onChange(value);
+                            }}>
+                              <FormControl>
+                                <SelectTrigger className="w-full"><SelectValue placeholder="Select student type" /></SelectTrigger>
+                              </FormControl>
+                              <SelectContent>
+                                <SelectItem value="Domestic">Domestic</SelectItem>
+                                <SelectItem value="International">International</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
                         name="courseId"
                         render={({ field }) => (
                           <FormItem>
                             <FormLabel>
                               Select Course *
-                              {enquiryData?.preferredCourse && (
+                              {enquiryData?.preferredCourse?.id === watchedCourseId && (
                                 <Badge
                                   variant="secondary"
                                   className="ml-2 text-xs"
@@ -937,16 +1050,17 @@ export function AdmissionFormDialog({
                               )}
                             </FormLabel>
                             <Select
+                              disabled={!studentType || matchingCourses.length === 0}
                               onValueChange={field.onChange}
                               value={field.value}
                             >
                               <FormControl>
                                 <SelectTrigger className="w-full">
-                                  <SelectValue placeholder="Choose a course" />
+                                  <SelectValue placeholder="Select a course" />
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent>
-                                {courses.map((course) => (
+                                {matchingCourses.map((course) => (
                                   <SelectItem key={course.id} value={course.id}>
                                     {course.name}
                                   </SelectItem>
@@ -958,6 +1072,9 @@ export function AdmissionFormDialog({
                         )}
                       />
 
+                      {studentType && !matchingCourses.length && (
+                        <p className="text-sm text-muted-foreground">No active courses for this student type.</p>
+                      )}
                       {selectedCourse && (
                         <div className="bg-muted p-4 rounded-lg">
                           <div className="font-semibold text-base mb-1">
@@ -1009,7 +1126,7 @@ export function AdmissionFormDialog({
                               <FormItem>
                                 <FormLabel>Agent Name (optional)</FormLabel>
                                 <FormControl>
-                                  <Input placeholder="Agent name" {...field} />
+                                  <Input {...field} />
                                 </FormControl>
                                 <FormMessage />
                               </FormItem>
@@ -1027,7 +1144,6 @@ export function AdmissionFormDialog({
                                 <FormControl>
                                   <Input
                                     type="text"
-                                    placeholder="0"
                                     value={field.value ?? ""}
                                     onChange={({ target }) => {
                                       if (target.value === "") {
@@ -1079,7 +1195,7 @@ export function AdmissionFormDialog({
                       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
                         <div>
                           <span className="font-medium">Name:</span>{" "}
-                          {form.getValues("candidateName") || "N/A"}
+                          {[form.getValues("profile.firstName"), form.getValues("profile.middleName"), form.getValues("profile.lastName")].filter(Boolean).join(" ")}
                         </div>
                         <div>
                           <span className="font-medium">Mobile:</span>{" "}
@@ -1114,6 +1230,19 @@ export function AdmissionFormDialog({
                     </div>
 
                     <Separator />
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+                      {Object.entries(studentLabels).map(([key, label]) => {
+                        const value = form.getValues("profile")[key as keyof typeof studentLabels];
+                        if (!value) return null;
+                        return (
+                          <div key={key}>
+                            <span className="font-medium">{label}: </span>
+                            {key === "branchId" ? branches.find(branch => branch.id === value)?.name : value}
+                          </div>
+                        );
+                      })}
+                    </div>
 
                     {/* Education Details Review */}
                     <div>
@@ -1358,7 +1487,7 @@ export function AdmissionFormDialog({
                 ) : (
                   <>
                     <CheckCircle className="h-4 w-4" />
-                    {mode === "edit" ? "Update Admission" : "Create Admission"}
+                    {mode === "edit" ? "Update Student" : "Add Student"}
                   </>
                 )}
               </Button>

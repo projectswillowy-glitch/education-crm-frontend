@@ -118,17 +118,17 @@ export default function EditProposalPage() {
     };
 
     if (isLoading) {
-        return <div className="p-6 text-center text-gray-500">Loading proposal...</div>;
+        return <div className="p-6 text-center text-muted-foreground">Loading proposal...</div>;
     }
 
     return (
-        <div className="flex flex-1 flex-col gap-6 p-4 md:p-6 max-w-5xl mx-auto w-full">
+        <div className="mx-auto flex w-full min-w-0 max-w-5xl flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
             <div className="flex items-center gap-4">
                 <Button variant="outline" size="icon" onClick={() => router.back()}>
                     <ArrowLeft className="h-4 w-4" />
                 </Button>
                 <div>
-                    <h1 className="text-3xl font-bold text-gray-900">Edit Proposal</h1>
+                    <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">Edit Proposal</h1>
                     <p className="text-gray-600">Update proposal details</p>
                 </div>
             </div>
@@ -145,7 +145,6 @@ export default function EditProposalPage() {
                                 <Label htmlFor="clientName">Client Name *</Label>
                                 <Input
                                     id="clientName"
-                                    placeholder="e.g. Acme Corp"
                                     {...form.register('clientName')}
                                 />
                                 {form.formState.errors.clientName && (
@@ -157,7 +156,6 @@ export default function EditProposalPage() {
                                 <Input
                                     id="clientEmail"
                                     type="email"
-                                    placeholder="client@example.com"
                                     {...form.register('clientEmail')}
                                 />
                                 {form.formState.errors.clientEmail && (
@@ -168,7 +166,6 @@ export default function EditProposalPage() {
                                 <Label htmlFor="clientPhone">Phone</Label>
                                 <Input
                                     id="clientPhone"
-                                    placeholder="e.g. +1 234 567 890"
                                     {...form.register('clientPhone')}
                                 />
                             </div>
@@ -199,7 +196,7 @@ export default function EditProposalPage() {
                                     <div className="flex-1 grid gap-2">
                                         <Label className={index !== 0 ? 'sr-only' : ''}>Description</Label>
                                         <Input
-                                            placeholder="Item description"
+                                            aria-label="Item description"
                                             {...form.register(`items.${index}.description`)}
                                         />
                                         {form.formState.errors.items?.[index]?.description && (

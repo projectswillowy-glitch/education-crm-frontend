@@ -258,11 +258,11 @@ export function UsersTable({ users, roles, branches }: UsersTableProps) {
   return (
     <div className="space-y-4">
       {/* Search Toolbar */}
-      <div className="flex items-center gap-3 rounded-xl border border-border/80 bg-card p-3 shadow-sm">
+      <div className="flex items-center gap-3 rounded-2xl border border-border/70 bg-card p-3.5">
         <div className="relative flex-1 max-w-sm">
           <IconSearch className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
           <Input
-            placeholder="Search by name, email, or role..."
+            aria-label="Search by name, email, or role"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             className="pl-9 h-9 text-xs bg-background"
@@ -281,9 +281,9 @@ export function UsersTable({ users, roles, branches }: UsersTableProps) {
       </div>
 
       {/* Users Table Card */}
-      <Card className="border-border/80 shadow-sm overflow-hidden">
-        <CardHeader className="py-3 px-4 border-b border-border/60 bg-muted/20 flex flex-row items-center justify-between">
-          <CardTitle className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+      <Card className="gap-0 overflow-hidden py-0">
+        <CardHeader className="flex flex-row items-center justify-between border-b border-border/70 bg-card px-5 py-4">
+          <CardTitle className="text-base font-semibold tracking-tight text-foreground">
             Active Accounts ({filteredUsers.length})
           </CardTitle>
         </CardHeader>

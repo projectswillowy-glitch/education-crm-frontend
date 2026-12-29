@@ -440,7 +440,6 @@ export function EnquiryFormDialog({
                         <FormLabel>Candidate Name *</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder="Enter candidate name"
                             {...field}
                           />
                         </FormControl>
@@ -457,7 +456,7 @@ export function EnquiryFormDialog({
                       <FormItem>
                         <FormLabel>Phone Number *</FormLabel>
                         <FormControl>
-                          <Input placeholder="Enter phone number" {...field} />
+                          <Input {...field} />
                         </FormControl>
                         <FormMessage />
                       </FormItem>
@@ -473,7 +472,6 @@ export function EnquiryFormDialog({
                         <FormLabel>Secondary Contact</FormLabel>
                         <FormControl>
                           <Input
-                            placeholder="Enter secondary contact"
                             {...field}
                           />
                         </FormControl>
@@ -492,7 +490,6 @@ export function EnquiryFormDialog({
                         <FormControl>
                           <Input
                             type="email"
-                            placeholder="Enter email address"
                             {...field}
                           />
                         </FormControl>
@@ -515,7 +512,7 @@ export function EnquiryFormDialog({
                           >
                             <FormControl>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select status" />
+                                <SelectValue />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -548,7 +545,7 @@ export function EnquiryFormDialog({
                           >
                             <FormControl>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select branch" />
+                                <SelectValue />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -593,7 +590,7 @@ export function EnquiryFormDialog({
                         >
                           <FormControl>
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select course (optional)" />
+                              <SelectValue />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -625,7 +622,7 @@ export function EnquiryFormDialog({
                         >
                           <FormControl>
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select service (optional)" />
+                              <SelectValue />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -655,7 +652,7 @@ export function EnquiryFormDialog({
                           >
                             <FormControl>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select creator" />
+                                <SelectValue />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -686,7 +683,7 @@ export function EnquiryFormDialog({
                           >
                             <FormControl>
                               <SelectTrigger className="w-full">
-                                <SelectValue placeholder="Select assignee" />
+                                <SelectValue />
                               </SelectTrigger>
                             </FormControl>
                             <SelectContent>
@@ -715,7 +712,6 @@ export function EnquiryFormDialog({
                         <FormLabel>Address</FormLabel>
                         <FormControl>
                           <Textarea
-                            placeholder="Enter full address"
                             className="resize-none"
                             {...field}
                           />
@@ -735,7 +731,6 @@ export function EnquiryFormDialog({
                           <FormLabel>Feedback</FormLabel>
                           <FormControl>
                             <Textarea
-                              placeholder="Feedback from the candidate"
                               className="resize-none"
                               {...field}
                             />
@@ -755,7 +750,6 @@ export function EnquiryFormDialog({
                         <FormLabel>Notes</FormLabel>
                         <FormControl>
                           <Textarea
-                            placeholder="Additional notes about the enquiry"
                             className="resize-none"
                             {...field}
                           />

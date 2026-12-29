@@ -76,7 +76,6 @@ export function ChangePasswordForm() {
               <FormControl>
                 <Input
                   type="password"
-                  placeholder="Enter current password"
                   {...field}
                   disabled={isPending}
                 />
@@ -94,7 +93,6 @@ export function ChangePasswordForm() {
               <FormControl>
                 <Input
                   type="password"
-                  placeholder="Enter new password"
                   {...field}
                   disabled={isPending}
                 />
@@ -115,7 +113,6 @@ export function ChangePasswordForm() {
               <FormControl>
                 <Input
                   type="password"
-                  placeholder="Confirm new password"
                   {...field}
                   disabled={isPending}
                 />

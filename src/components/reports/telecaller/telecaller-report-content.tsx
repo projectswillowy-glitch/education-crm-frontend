@@ -228,7 +228,7 @@ export function TelecallerReportContent({
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">
             Telecaller Performance Report
           </h1>
           <p className="text-muted-foreground">
@@ -266,7 +266,7 @@ export function TelecallerReportContent({
               <div className="relative">
                 <IconSearch className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search by name..."
+                  aria-label="Search by name"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-9"
@@ -298,8 +298,8 @@ export function TelecallerReportContent({
             <div className="space-y-2 w-full sm:w-[200px]">
               <label className="text-sm font-medium">Branch</label>
               <Select value={selectedBranch} onValueChange={setSelectedBranch}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All branches" />
+                <SelectTrigger aria-label="branches">
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All branches</SelectItem>
@@ -350,26 +350,26 @@ export function TelecallerReportContent({
 
       {/* Summary Stats */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+        <Card tone="lavender">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>Total Telecallers</CardDescription>
             <IconUsers className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-2xl font-semibold tabular-nums text-foreground">
               {reportData.totalTelecallers}
             </div>
             <p className="text-xs text-muted-foreground">Active team members</p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card tone="blue">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>Total Enquiries</CardDescription>
             <IconPhone className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-2xl font-semibold tabular-nums text-foreground">
               {reportData.performance.reduce(
                 (sum, p) => sum + p.totalEnquiries,
                 0
@@ -381,13 +381,13 @@ export function TelecallerReportContent({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card tone="green">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>Avg Conversion Rate</CardDescription>
             <IconTrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-2xl font-semibold tabular-nums text-foreground">
               {reportData.performance.length > 0
                 ? Math.round(
                   (reportData.performance.reduce(
@@ -404,7 +404,7 @@ export function TelecallerReportContent({
           </CardContent>
         </Card>
 
-        <Card>
+        <Card tone="peach">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>Top Performer</CardDescription>
             <IconTarget className="h-4 w-4 text-muted-foreground" />
@@ -482,7 +482,7 @@ export function TelecallerReportContent({
                       </div>
                     </div>
 
-                    <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-6 gap-6">
+                    <div className="grid grid-cols-2 gap-6">
                       <div className="text-center">
                         <div className="text-2xl font-bold text-blue-600">
                           {telecaller.totalEnquiries}
@@ -492,43 +492,11 @@ export function TelecallerReportContent({
                         </p>
                       </div>
                       <div className="text-center">
-                        <div className="text-2xl font-bold text-green-600">
-                          {telecaller.callsMade}
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          Calls Made
-                        </p>
-                      </div>
-                      <div className="text-center">
                         <div className="text-2xl font-bold text-purple-600">
                           {telecaller.conversions}
                         </div>
                         <p className="text-sm text-muted-foreground">
                           Conversions
-                        </p>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-2xl font-bold text-orange-600">
-                          {telecaller.averageCallDuration}m
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          Avg Call Duration
-                        </p>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-2xl font-bold text-indigo-600">
-                          {telecaller.followUpCompletion}%
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          Follow-up Rate
-                        </p>
-                      </div>
-                      <div className="text-center">
-                        <div className="text-2xl font-bold text-red-600">
-                          {telecaller.responseTime}h
-                        </div>
-                        <p className="text-sm text-muted-foreground">
-                          Response Time
                         </p>
                       </div>
                     </div>
@@ -658,21 +626,11 @@ export function TelecallerReportContent({
                       <th className="text-center p-4 font-semibold">
                         Enquiries
                       </th>
-                      <th className="text-center p-4 font-semibold">Calls</th>
                       <th className="text-center p-4 font-semibold">
                         Conversions
                       </th>
                       <th className="text-center p-4 font-semibold">
                         Conv. Rate
-                      </th>
-                      <th className="text-center p-4 font-semibold">
-                        Avg Call Duration
-                      </th>
-                      <th className="text-center p-4 font-semibold">
-                        Follow-up Rate
-                      </th>
-                      <th className="text-center p-4 font-semibold">
-                        Response Time
                       </th>
                     </tr>
                   </thead>
@@ -698,9 +656,6 @@ export function TelecallerReportContent({
                           {telecaller.totalEnquiries}
                         </td>
                         <td className="text-center p-4 font-medium">
-                          {telecaller.callsMade}
-                        </td>
-                        <td className="text-center p-4 font-medium">
                           {telecaller.conversions}
                         </td>
                         <td className="text-center p-4">
@@ -715,15 +670,6 @@ export function TelecallerReportContent({
                           >
                             {telecaller.conversionRate}%
                           </Badge>
-                        </td>
-                        <td className="text-center p-4 font-medium">
-                          {telecaller.averageCallDuration}m
-                        </td>
-                        <td className="text-center p-4 font-medium">
-                          {telecaller.followUpCompletion}%
-                        </td>
-                        <td className="text-center p-4 font-medium">
-                          {telecaller.responseTime}h
                         </td>
                       </tr>
                     ))}

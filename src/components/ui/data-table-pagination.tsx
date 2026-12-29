@@ -33,23 +33,23 @@ export function DataTablePagination({
   const safeTotalPages = Math.max(1, totalPages || 1);
 
   return (
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-4 px-2 py-4">
-      <div className="flex items-center gap-2 text-sm text-muted-foreground">
+    <div className="flex min-w-0 flex-wrap items-center justify-between gap-3 px-5 py-3 sm:px-6">
+      <div className="flex min-w-0 flex-wrap items-center gap-2 text-sm text-muted-foreground">
         {totalRecords !== undefined && (
           <span>
             Total <strong className="text-foreground">{totalRecords}</strong> records
           </span>
         )}
         {onPageSizeChange && (
-          <div className="flex items-center gap-2 ml-2">
+          <div className="flex items-center gap-2 sm:ml-2">
             <span>Rows per page:</span>
             <Select
               value={String(pageSize)}
               onValueChange={(val) => onPageSizeChange(Number(val))}
               disabled={isLoading}
             >
-              <SelectTrigger className="h-8 w-[70px]">
-                <SelectValue placeholder={pageSize} />
+              <SelectTrigger className="h-8 w-[76px] rounded-full" aria-label="Rows per page">
+                <SelectValue />
               </SelectTrigger>
               <SelectContent side="top">
                 <SelectItem value="20">20</SelectItem>
@@ -61,7 +61,7 @@ export function DataTablePagination({
         )}
       </div>
 
-      <div className="flex items-center gap-2 sm:gap-6">
+      <div className="flex flex-wrap items-center gap-2 sm:gap-4">
         <span className="text-sm font-medium">
           Page {currentPage} of {safeTotalPages}
         </span>
@@ -69,7 +69,7 @@ export function DataTablePagination({
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8"
+            className="size-8 rounded-full"
             onClick={() => onPageChange(1)}
             disabled={currentPage <= 1 || isLoading}
             title="First page"
@@ -79,7 +79,7 @@ export function DataTablePagination({
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8"
+            className="size-8 rounded-full"
             onClick={() => onPageChange(currentPage - 1)}
             disabled={currentPage <= 1 || isLoading}
             title="Previous page"
@@ -89,7 +89,7 @@ export function DataTablePagination({
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8"
+            className="size-8 rounded-full"
             onClick={() => onPageChange(currentPage + 1)}
             disabled={currentPage >= safeTotalPages || isLoading}
             title="Next page"
@@ -99,7 +99,7 @@ export function DataTablePagination({
           <Button
             variant="outline"
             size="icon"
-            className="h-8 w-8"
+            className="size-8 rounded-full"
             onClick={() => onPageChange(safeTotalPages)}
             disabled={currentPage >= safeTotalPages || isLoading}
             title="Last page"

@@ -192,7 +192,7 @@ export function InvoiceItemsSection({ invoiceId, items, onItemsChange }: Invoice
                   <span className="text-red-500">*</span>
                 </Label>
                 <Textarea
-                  placeholder="Describe the course, service, or fee..."
+                  aria-label="Item description"
                   value={newItem.itemDescription}
                   onChange={(e) =>
                     setNewItem((prev) => ({ ...prev, itemDescription: e.target.value }))

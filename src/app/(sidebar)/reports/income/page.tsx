@@ -23,7 +23,7 @@ export default async function IncomeReportPage() {
 
   return (
     <div className="flex flex-1 flex-col">
-      <div className="@container/main flex flex-1 flex-col gap-6 p-6">
+      <div className="@container/main mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <Suspense fallback={<FinancialReportSkeleton />}>
           <IncomeReportContent />
         </Suspense>

@@ -264,7 +264,7 @@ export function PendingPaymentReportContent() {
       {/* Header */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="space-y-2">
-          <h1 className="text-3xl font-bold tracking-tight">
+          <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">
             Pending Payment Report
           </h1>
           <p className="text-muted-foreground">
@@ -301,7 +301,7 @@ export function PendingPaymentReportContent() {
               <div className="relative">
                 <IconSearch className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                 <Input
-                  placeholder="Search students..."
+                  aria-label="Search students"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   className="pl-10"
@@ -336,8 +336,8 @@ export function PendingPaymentReportContent() {
                 value={selectedPriority}
                 onValueChange={setSelectedPriority}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="All priorities" />
+                <SelectTrigger aria-label="priorities">
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Priorities</SelectItem>
@@ -389,13 +389,13 @@ export function PendingPaymentReportContent() {
 
       {/* Summary Stats */}
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-4">
-        <Card>
+        <Card tone="peach">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>Total Outstanding</CardDescription>
             <IconCash className="h-4 w-4 text-red-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">
+            <div className="text-2xl font-semibold tabular-nums text-foreground">
               {formatCurrency(reportData.totalOutstanding)}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -404,26 +404,26 @@ export function PendingPaymentReportContent() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card tone="blue">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>Pending Students</CardDescription>
             <IconUsers className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">{reportData.totalStudents}</div>
+            <div className="text-2xl font-semibold tabular-nums text-foreground">{reportData.totalStudents}</div>
             <p className="text-xs text-muted-foreground">
               Students with outstanding dues
             </p>
           </CardContent>
         </Card>
 
-        <Card>
+        <Card tone="peach">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>High Priority</CardDescription>
             <IconExclamationMark className="h-4 w-4 text-red-600" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold text-red-600">
+            <div className="text-2xl font-semibold tabular-nums text-foreground">
               {reportData.students.filter((s) => s.priority === "high").length}
             </div>
             <p className="text-xs text-muted-foreground">
@@ -432,13 +432,13 @@ export function PendingPaymentReportContent() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card tone="lavender">
           <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
             <CardDescription>Average Outstanding</CardDescription>
             <IconTrendingUp className="h-4 w-4 text-muted-foreground" />
           </CardHeader>
           <CardContent>
-            <div className="text-2xl font-bold">
+            <div className="text-2xl font-semibold tabular-nums text-foreground">
               {formatCurrency(
                 reportData.totalStudents > 0
                   ? reportData.totalOutstanding / reportData.totalStudents
@@ -452,7 +452,7 @@ export function PendingPaymentReportContent() {
 
       {/* Main Content Tabs */}
       <Tabs defaultValue="outstanding" className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
+        <TabsList className="grid w-full grid-cols-2 rounded-2xl sm:grid-cols-4 sm:rounded-full">
           <TabsTrigger value="outstanding">Outstanding Tracking</TabsTrigger>
           <TabsTrigger value="aging">Aging Analysis</TabsTrigger>
           <TabsTrigger value="targets">Collection Targets</TabsTrigger>

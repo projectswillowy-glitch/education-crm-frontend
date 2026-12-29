@@ -281,7 +281,7 @@ export const PaymentFormDialog = ({
                     >
                       <FormControl>
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select fee type" />
+                          <SelectValue />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -326,9 +326,7 @@ export const PaymentFormDialog = ({
                           >
                             {field.value ? (
                               format(field.value, "MMM dd, yyyy")
-                            ) : (
-                              <span>Pick a date</span>
-                            )}
+                            ) : null}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
                         </FormControl>
@@ -367,9 +365,7 @@ export const PaymentFormDialog = ({
                           >
                             {field.value ? (
                               format(field.value, "MMM dd, yyyy")
-                            ) : (
-                              <span>Pick a date</span>
-                            )}
+                            ) : null}
                             <CalendarIcon className="ml-auto h-4 w-4 opacity-50" />
                           </Button>
                         </FormControl>
@@ -401,7 +397,7 @@ export const PaymentFormDialog = ({
                     >
                       <FormControl>
                         <SelectTrigger className="w-full">
-                          <SelectValue placeholder="Select payment mode" />
+                          <SelectValue />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -436,11 +432,6 @@ export const PaymentFormDialog = ({
                     <FormControl>
                       <Input
                         {...field}
-                        placeholder={
-                          form.watch("paymentMode") !== "CASH"
-                            ? "Required for non-cash payments"
-                            : "Optional"
-                        }
                       />
                     </FormControl>
                     <FormMessage />
@@ -457,7 +448,6 @@ export const PaymentFormDialog = ({
                   <FormLabel>Notes</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Add any additional notes here"
                       className="resize-none"
                       {...field}
                     />

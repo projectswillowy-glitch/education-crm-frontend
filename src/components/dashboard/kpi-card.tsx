@@ -1,78 +1,81 @@
-import React from 'react';
-import { Card, CardContent } from '@/components/ui/card';
-import { cn } from '@/lib/utils';
 import Link from 'next/link';
+import Image from 'next/image';
+import { IconArrowUpRight } from '@tabler/icons-react';
+import { cn } from '@/lib/utils';
+import { metricPalette } from '@/lib/metric-palette';
+import { Odometer } from './odometer';
+import type { DashboardStats } from '@/types/dashboard';
+
+const numberFormat = new Intl.NumberFormat('en-IN');
+
+const metricStyles = {
+  'total-enquiries': metricPalette.blue,
+  'new-enquiries': metricPalette.peach,
+  'pending-follow-ups': metricPalette.green,
+  'total-calls': metricPalette.lavender,
+} as const;
 
 interface KpiCardProps {
+  metric: keyof typeof metricStyles;
   title: string;
-  value: string | number;
-  icon?: React.ReactNode;
-  description?: React.ReactNode;
-  trend?: {
-    value: string | number;
-    isPositive?: boolean;
-    label?: string;
-  };
+  value: string | null;
   href?: string;
-  className?: string;
 }
 
-export function KpiCard({
-  title,
-  value,
-  icon,
-  description,
-  trend,
-  href,
-  className,
-}: KpiCardProps) {
+export function KpiCard({ metric, title, value, href }: KpiCardProps) {
+  const className = cn(
+    'group relative isolate flex min-h-36 min-w-0 flex-col justify-between gap-2 overflow-hidden rounded-2xl p-3 text-foreground ring-1 ring-inset ring-white/65 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring sm:min-h-44 sm:p-4 dark:ring-white/10',
+    metricStyles[metric]
+  );
   const content = (
-    <Card
-      className={cn(
-        'relative overflow-hidden border border-border/80 bg-card p-5 shadow-xs transition-all duration-200 hover:shadow-md hover:border-border',
-        href && 'cursor-pointer hover:border-primary/40',
-        className
-      )}
-    >
-      <div className="flex items-start justify-between gap-3">
-        <div className="space-y-1.5 flex-1 min-w-0">
-          <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground truncate">
-            {title}
-          </p>
-          <div className="flex items-baseline gap-2">
-            <span className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground">
-              {value}
-            </span>
-            {trend && (
-              <span
-                className={cn(
-                  'inline-flex items-center text-xs font-semibold px-1.5 py-0.5 rounded-sm',
-                  trend.isPositive
-                    ? 'text-emerald-700 bg-emerald-50 dark:bg-emerald-950/60 dark:text-emerald-400'
-                    : 'text-rose-700 bg-rose-50 dark:bg-rose-950/60 dark:text-rose-400'
-                )}
-              >
-                {trend.isPositive ? '↑' : '↓'} {trend.value}
-                {trend.label && <span className="ml-1 text-[10px] font-normal text-muted-foreground">{trend.label}</span>}
-              </span>
-            )}
-          </div>
-          {description && (
-            <p className="text-xs text-muted-foreground pt-0.5">{description}</p>
-          )}
-        </div>
-        {icon && (
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-neutral-100/90 dark:bg-neutral-800/80 text-foreground/80 ring-1 ring-border/50">
-            {icon}
-          </div>
-        )}
+    <>
+      <span aria-hidden="true" className="pointer-events-none absolute -bottom-10 -right-10 h-24 w-[130%] -rotate-6 rounded-[50%] bg-white/30 dark:bg-white/5" />
+
+      <div className="relative flex min-w-0 items-start justify-between gap-1.5">
+        <span className="min-w-0 break-all text-[32px] leading-none font-semibold tracking-tight tabular-nums sm:text-[40px] xl:text-[36px] 2xl:text-[44px]">
+          <Odometer value={value} />
+        </span>
+        {href && <IconArrowUpRight aria-hidden="true" className="size-4 shrink-0 text-foreground/50 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" stroke={1.7} />}
       </div>
-    </Card>
+
+      <div className="relative flex min-w-0 items-end justify-between gap-1">
+        <span className="min-w-0 flex-1 pb-1 text-xs leading-snug font-semibold sm:text-sm">
+          {title}
+        </span>
+        <Image
+          src={`/images/dashboard/${metric}.webp`}
+          alt=""
+          width={384}
+          height={384}
+          loading="eager"
+          unoptimized
+          draggable={false}
+          className="pointer-events-none size-16 shrink-0 object-contain select-none min-[400px]:size-20 sm:size-24 2xl:size-28"
+        />
+      </div>
+    </>
   );
 
-  if (href) {
-    return <Link href={href} className="block">{content}</Link>;
-  }
+  return href ? (
+    <Link href={href} className={cn(className, 'transition-shadow hover:shadow-md')}>{content}</Link>
+  ) : (
+    <div className={className}>{content}</div>
+  );
+}
 
-  return content;
+export function DashboardTotals({ stats }: { stats?: DashboardStats }) {
+  const totals = [
+    { metric: 'total-enquiries', title: 'Total enquiries', value: stats?.totalEnquiries, href: '/enquiries' },
+    { metric: 'new-enquiries', title: 'New enquiries', value: stats?.newEnquiries, href: '/enquiries' },
+    { metric: 'pending-follow-ups', title: 'Pending follow-ups', value: stats?.pendingFollowUps },
+    { metric: 'total-calls', title: 'Total calls', value: stats?.totalCalls },
+  ] as const;
+
+  return (
+    <section aria-label="Enquiry and call totals" aria-busy={!stats} className="grid grid-cols-1 gap-3 sm:gap-4 @min-[336px]/dashboard:grid-cols-2 @min-[860px]/dashboard:grid-cols-4">
+      {totals.map(({ metric, value, ...card }) => (
+        <KpiCard key={metric} metric={metric} value={value === undefined ? null : numberFormat.format(value)} {...card} />
+      ))}
+    </section>
+  );
 }

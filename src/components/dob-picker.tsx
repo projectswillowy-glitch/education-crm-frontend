@@ -29,13 +29,14 @@ export const DateOfBirthPicker: FC<DateOfBirthPickerProps> = ({
         <Button
           variant="outline"
           id="date-of-birth"
+          aria-label={value ? `Date of birth: ${format(value, "PPP")}` : 'Date of birth'}
           className={cn(
             "w-full justify-between font-normal",
             !value && "text-muted-foreground",
             className
           )}
         >
-          {value ? format(value, "PPP") : "Select date"}
+          {value ? format(value, "PPP") : null}
           <CalendarIcon className="ml-auto size-4 opacity-50" />
         </Button>
       </PopoverTrigger>

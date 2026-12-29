@@ -1,13 +1,16 @@
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { metricPalette, type MetricTone } from "@/lib/metric-palette"
 
-function Card({ className, ...props }: React.ComponentProps<"div">) {
+function Card({ className, tone, ...props }: React.ComponentProps<"div"> & { tone?: MetricTone }) {
   return (
     <div
       data-slot="card"
       className={cn(
-        "bg-card text-card-foreground flex flex-col gap-6 rounded-xl border py-6 shadow-sm",
+        "bg-card text-card-foreground flex min-w-0 flex-col gap-6 rounded-2xl border border-border/70 py-6 shadow-sm",
+        tone && "gap-3 border-transparent py-5 text-foreground shadow-none ring-1 ring-inset ring-white/65 dark:ring-white/10",
+        tone && metricPalette[tone],
         className
       )}
       {...props}
@@ -32,7 +35,7 @@ function CardTitle({ className, ...props }: React.ComponentProps<"div">) {
   return (
     <div
       data-slot="card-title"
-      className={cn("leading-none font-semibold", className)}
+      className={cn("leading-snug font-semibold tracking-tight", className)}
       {...props}
     />
   )

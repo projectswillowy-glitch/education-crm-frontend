@@ -11,17 +11,13 @@ import {
 } from '@/components/ui/dialog';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
-import { Calendar } from '@/components/ui/calendar';
+import { Label } from '@/components/ui/label';
 import { getUsers, assignEnquiry, bulkAssignEnquiries } from '@/server/actions/enquiry';
 import { getAllBranches } from '@/server/actions/data-management';
 import { Branch, User } from '@/types/data-management';
 import { toast } from 'sonner';
-import { cn } from '@/lib/utils';
-import { Loader2, CalendarIcon } from 'lucide-react';
-import { format, startOfDay } from 'date-fns';
+import { Loader2 } from 'lucide-react';
 import {
   Select,
   SelectContent,
@@ -29,7 +25,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import { Textarea } from '@/components/ui/textarea';
 
 interface AssignEnquiryDialogProps {
   open: boolean;
@@ -70,11 +65,6 @@ export function AssignEnquiryDialog({
   const [isLoadingUsers, setIsLoadingUsers] = useState(false);
   const [isAssigning, setIsAssigning] = useState(false);
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-  const [startDate, setStartDate] = useState<Date | undefined>(undefined);
-  const [endDate, setEndDate] = useState<Date | undefined>(undefined);
-  const [jobName, setJobName] = useState('');
-  const [description, setDescription] = useState('');
-  const [remarks, setRemarks] = useState('');
 
   const isAdmin = (currentUser?.role || '').toLowerCase() === 'admin';
 
@@ -127,11 +117,6 @@ export function AssignEnquiryDialog({
   const initializeDialog = async () => {
     setSelectedUserId(null);
     setSelectedBranchId(null);
-    setStartDate(undefined);
-    setEndDate(undefined);
-    setJobName('');
-    setDescription('');
-    setRemarks('');
     setUsers([]);
   };
 
@@ -180,37 +165,8 @@ export function AssignEnquiryDialog({
       return;
     }
 
-    if (!jobName.trim()) {
-      toast.error('Please enter a job name');
-      return;
-    }
-
     if (!selectedUserId) {
       toast.error('Please select a user');
-      return;
-    }
-
-    if (!startDate) {
-      toast.error('Please select a start date');
-      return;
-    }
-
-    if (!endDate) {
-      toast.error('Please select an end date');
-      return;
-    }
-
-    // Validate start date is not in the past
-    const today = startOfDay(new Date());
-    const start = startOfDay(startDate);
-
-    if (start < today) {
-      toast.error('Start date cannot be in the past');
-      return;
-    }
-
-    if (startDate > endDate) {
-      toast.error('Start date cannot be after end date');
       return;
     }
 
@@ -223,24 +179,14 @@ export function AssignEnquiryDialog({
         result = await bulkAssignEnquiries(
           enquiryIds,
           selectedUserId,
-          startDate,
-          endDate,
-          selectedBranchId,
-          jobName.trim(),
-          description || null,
-          remarks || null
+          selectedBranchId
         );
       } else if (enquiryId) {
         // Single assignment
         result = await assignEnquiry(
           enquiryId,
           selectedUserId,
-          startDate,
-          endDate,
-          selectedBranchId,
-          jobName.trim(),
-          description || null,
-          remarks || null
+          selectedBranchId
         );
       } else {
         toast.error('No enquiry selected');
@@ -280,31 +226,6 @@ export function AssignEnquiryDialog({
         </DialogHeader>
 
         <div className="space-y-4 py-2 overflow-y-auto flex-1 pr-2">
-          {/* Job Details */}
-          <div className="grid gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="job-name">Job Name *</Label>
-              <Input
-                id="job-name"
-                placeholder="Enter job name"
-                value={jobName}
-                onChange={(e) => setJobName(e.target.value)}
-                disabled={isAssigning}
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="job-description">Description (optional)</Label>
-              <Textarea
-                id="job-description"
-                placeholder="Add a short description"
-                value={description}
-                onChange={(e) => setDescription(e.target.value)}
-                disabled={isAssigning}
-                rows={3}
-              />
-            </div>
-          </div>
-
           {/* Branch Selector */}
           <div className="space-y-2">
             <Label htmlFor="branch">Branch *</Label>
@@ -318,7 +239,7 @@ export function AssignEnquiryDialog({
                 disabled={isAssigning}
               >
                 <SelectTrigger id="branch">
-                  <SelectValue placeholder="Select branch" />
+                  <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
                   {branches.map((branch) => (
@@ -355,18 +276,8 @@ export function AssignEnquiryDialog({
                 availableUsers.length === 0
               }
             >
-              <SelectTrigger id="assignee">
-                <SelectValue
-                  placeholder={
-                    isLoadingUsers
-                      ? 'Loading...'
-                      : !selectedBranchId
-                        ? 'Select a branch first'
-                        : availableUsers.length === 0
-                          ? 'No users in this branch'
-                          : 'Select user'
-                  }
-                />
+              <SelectTrigger id="assignee" aria-describedby={isLoadingUsers || !selectedBranchId || availableUsers.length === 0 ? 'assignee-availability' : undefined}>
+                <SelectValue />
               </SelectTrigger>
               <SelectContent>
                 {availableUsers.map((user) => (
@@ -376,86 +287,13 @@ export function AssignEnquiryDialog({
                 ))}
               </SelectContent>
             </Select>
+            {(isLoadingUsers || !selectedBranchId || availableUsers.length === 0) && (
+              <p id="assignee-availability" role="status" className="text-xs text-muted-foreground">
+                {isLoadingUsers ? 'Loading users…' : !selectedBranchId ? 'Select a branch first.' : 'No users in this branch.'}
+              </p>
+            )}
           </div>
 
-
-          {/* Date Selection */}
-          <div className="grid grid-cols-2 gap-4">
-            <div className="space-y-2">
-              <Label htmlFor="start-date">Start Date *</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    id="start-date"
-                    variant="outline"
-                    className={cn(
-                      'w-full justify-start text-left font-normal',
-                      !startDate && 'text-muted-foreground'
-                    )}
-                    disabled={isAssigning}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {startDate ? format(startDate, 'MMM dd, yyyy') : 'Pick date'}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={startDate}
-                    onSelect={setStartDate}
-                    disabled={(date) => {
-                      const today = startOfDay(new Date());
-                      return date < today || (endDate ? date > endDate : false);
-                    }}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="end-date">End Date *</Label>
-              <Popover>
-                <PopoverTrigger asChild>
-                  <Button
-                    id="end-date"
-                    variant="outline"
-                    className={cn(
-                      'w-full justify-start text-left font-normal',
-                      !endDate && 'text-muted-foreground'
-                    )}
-                    disabled={isAssigning}
-                  >
-                    <CalendarIcon className="mr-2 h-4 w-4" />
-                    {endDate ? format(endDate, 'MMM dd, yyyy') : 'Pick date'}
-                  </Button>
-                </PopoverTrigger>
-                <PopoverContent className="w-auto p-0" align="start">
-                  <Calendar
-                    mode="single"
-                    selected={endDate}
-                    onSelect={setEndDate}
-                    disabled={(date) => startDate ? date < startDate : false}
-                    initialFocus
-                  />
-                </PopoverContent>
-              </Popover>
-            </div>
-          </div>
-
-
-
-          {/* Remarks */}
-          <div className="space-y-2">
-            <Label htmlFor="remarks">Remarks (optional)</Label>
-            <Textarea
-              id="remarks"
-              placeholder="Add any remark"
-              value={remarks}
-              onChange={(e) => setRemarks(e.target.value)}
-              disabled={isAssigning}
-              rows={2}
-            />
-          </div>
 
         </div>
         {/* Action Button */}
@@ -472,10 +310,7 @@ export function AssignEnquiryDialog({
             disabled={
               isAssigning ||
               !selectedUserId ||
-              !startDate ||
-              !endDate ||
-              !selectedBranchId ||
-              !jobName.trim()
+              !selectedBranchId
             }
           >
             {isAssigning ? (

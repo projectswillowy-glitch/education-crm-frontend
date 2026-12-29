@@ -63,7 +63,7 @@ export const EnquiryMobileCard = memo(function EnquiryMobileCard({ enquiry, onVi
       <CardContent className="p-3">
         <div className="flex items-start justify-between mb-2">
           <div className="flex-1 min-w-0">
-            <h3 className="font-semibold text-base text-gray-900 truncate">
+            <h3 className="font-semibold text-base text-foreground truncate">
               {enquiry.candidateName}
             </h3>
             <Badge className={`mt-1 text-xs px-2 py-0.5 ${getStatusColor(enquiry.status)}`}>

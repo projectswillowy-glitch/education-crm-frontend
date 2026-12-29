@@ -224,7 +224,7 @@ export function StatusUpdateDialog({
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger>
-                          <SelectValue placeholder="Select new status" />
+                          <SelectValue />
                         </SelectTrigger>
                       </FormControl>
                       <SelectContent>
@@ -276,11 +276,6 @@ export function StatusUpdateDialog({
                     <FormControl>
                       <Textarea
                         {...field}
-                        placeholder={
-                          watchedDirectEnrollment
-                            ? "Add any notes about the direct enrollment..."
-                            : "Add any remarks about this status change..."
-                        }
                         className="min-h-[80px]"
                       />
                     </FormControl>

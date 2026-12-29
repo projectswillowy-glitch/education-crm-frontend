@@ -28,9 +28,9 @@ export interface RecentActivity {
 
 export interface PerformanceMetrics {
   totalEnquiries: number;
+  totalCalls: number;
   interestRate: number;
   conversionRate: number;
-  totalCalls: number;
 }
 
 export interface QuickAction {

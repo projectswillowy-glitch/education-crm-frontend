@@ -92,7 +92,7 @@ export async function getEnquiries(filters: EnquiryFilters = {}): Promise<Action
       params,
     });
   } catch (error: any) {
-    console.error('Error fetching enquiries:', error);
+    if (error?.status !== 401) console.error('Error fetching enquiries:', error);
     return {
       success: false,
       message: error.message || 'Failed to fetch enquiries',
@@ -110,51 +110,6 @@ export async function getEnquiry(id: string): Promise<ActionResponse> {
     return {
       success: false,
       message: error.message || 'Failed to fetch enquiry',
-    };
-  }
-}
-
-export async function getEnquiryFollowUps(enquiryId: string): Promise<ActionResponse> {
-  try {
-    return await backendFetch<ActionResponse>('/api/v1/workflows/enquiry/getEnquiryFollowUps', {
-      method: 'POST',
-      body: JSON.stringify({ enquiryId }),
-    });
-  } catch (error: any) {
-    console.error('Error fetching enquiry follow-ups:', error);
-    return {
-      success: false,
-      message: error.message || 'Failed to fetch follow-ups',
-    };
-  }
-}
-
-export async function getEnquiryCallLogs(enquiryId: string): Promise<ActionResponse> {
-  try {
-    return await backendFetch<ActionResponse>('/api/v1/workflows/enquiry/getEnquiryCallLogs', {
-      method: 'POST',
-      body: JSON.stringify({ enquiryId }),
-    });
-  } catch (error: any) {
-    console.error('Error fetching enquiry call logs:', error);
-    return {
-      success: false,
-      message: error.message || 'Failed to fetch call logs',
-    };
-  }
-}
-
-export async function getEnquiryJobLeads(enquiryId: string): Promise<ActionResponse> {
-  try {
-    return await backendFetch<ActionResponse>('/api/v1/workflows/enquiry/getEnquiryJobLeads', {
-      method: 'POST',
-      body: JSON.stringify({ enquiryId }),
-    });
-  } catch (error: any) {
-    console.error('Error fetching enquiry job leads:', error);
-    return {
-      success: false,
-      message: error.message || 'Failed to fetch job leads',
     };
   }
 }
@@ -264,45 +219,25 @@ export async function updateEnquiryStatusDirectToEnrolled(
 export async function assignEnquiry(
   enquiryId: string,
   assignedToUserId?: string,
-  startDate?: any,
-  endDate?: any,
-  branchId?: string,
-  name?: string,
-  description?: string | null,
-  remarks?: string | null
+  branchId?: string
 ): Promise<ActionResponse> {
   return bulkAssignEnquiries(
     [enquiryId],
     assignedToUserId,
-    startDate,
-    endDate,
-    branchId,
-    name,
-    description,
-    remarks
+    branchId
   );
 }
 
 export async function bulkAssignEnquiries(
   enquiryIds: string[],
   assignedToUserId?: string,
-  startDate?: any,
-  endDate?: any,
-  branchId?: string,
-  name?: string,
-  description?: string | null,
-  remarks?: string | null
+  branchId?: string
 ): Promise<ActionResponse> {
   try {
     const payload = {
       enquiryIds,
       assignedToUserId,
       branchId,
-      name: name || 'Assigned Job Order',
-      description: description || undefined,
-      remarks: remarks || undefined,
-      startDate: startDate ? new Date(startDate).toISOString() : new Date().toISOString(),
-      endDate: endDate ? new Date(endDate).toISOString() : new Date().toISOString(),
     };
 
     const res = await backendFetch<ActionResponse>('/api/v1/enquiries/bulk-assign', {

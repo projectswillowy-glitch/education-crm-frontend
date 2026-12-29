@@ -1,3 +1,5 @@
+import { StudentDocuments, type StudentDocumentData } from "./student-documents";
+import { studentLabels } from "@/types/admission";
 import { redirect } from "next/navigation";
 import {
   Card,
@@ -26,14 +28,12 @@ import {
   ExternalLink,
 } from "lucide-react";
 import { getAdmissionById } from "@/server/actions/admission-actions";
-import { getServiceBillByStudentId } from "@/server/actions/service-actions";
 import { toast } from "sonner";
 import {
   AdmissionWithRelations,
   AdmissionGenderLabels,
 } from "@/types/admission";
 import { formatCurrency, formatDate } from "@/lib/utils";
-import { getServiceBillHistory } from "@/server/actions/service-actions";
 import { Clock } from "lucide-react";
 import Link from "next/link";
 
@@ -52,35 +52,26 @@ export default async function AdmissionDetailPage({
   });
 
   if (!result || !result.data) {
-    toast.error("Admission not found");
+    toast.error("Student not found");
     redirect("/admissions");
   }
 
-  const admission = result.data.data as AdmissionWithRelations;
-
-  // Fetch service billing data
-  const serviceBillResult = await getServiceBillByStudentId(id);
-
-  const serviceBill = serviceBillResult.success ? serviceBillResult.data : null;
-
-  const serviceBillHistory = serviceBill
-    ? await getServiceBillHistory(serviceBill.id)
-    : { success: false, data: [] };
+  const admission = result.data.data as AdmissionWithRelations & StudentDocumentData;
 
   if (!admission) {
     return (
-      <div className="@container/main flex flex-1 flex-col gap-6 p-4 md:p-6">
+      <div className="@container/main mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
         <div className="flex items-center justify-center py-24">
           <div className="text-center">
-            <h3 className="text-lg font-semibold mb-2">Admission Not Found</h3>
+            <h3 className="text-lg font-semibold mb-2">Student Not Found</h3>
             <p className="text-muted-foreground mb-4">
-              The admission you&apos;re looking for doesn&apos;t exist or has
+              The student you&apos;re looking for doesn&apos;t exist or has
               been removed.
             </p>
             <Link href="/admissions">
               <Button variant="outline">
                 <ArrowLeft className="mr-2 h-4 w-4" />
-                Back to Admissions
+                Back to Students
               </Button>
             </Link>
           </div>
@@ -90,7 +81,7 @@ export default async function AdmissionDetailPage({
   }
 
   return (
-    <div className="@container/main flex flex-1 flex-col gap-6 p-4 md:p-6">
+    <div className="@container/main mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">
@@ -100,11 +91,11 @@ export default async function AdmissionDetailPage({
             </Button>
           </Link>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">
-              Admission Details: {admission.admissionNumber}
+            <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">
+              Student Details: {admission.admissionNumber}
             </h1>
             <p className="text-muted-foreground">
-              View and manage admission information
+              View and manage student information
             </p>
           </div>
         </div>
@@ -237,6 +228,21 @@ export default async function AdmissionDetailPage({
                   </div>
                 </div>
               </div>
+              {admission.profile && (
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  {Object.entries(studentLabels).map(([key, label]) => {
+                    const profile = admission.profile!;
+                    const value = key === "branchId" ? profile.branch?.name : profile[key as keyof typeof studentLabels];
+                    if (!value) return null;
+                    return (
+                      <div key={key}>
+                        <p className="text-sm text-muted-foreground">{label}</p>
+                        <p className="font-medium break-words">{value}</p>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
               {admission.additionalNotes && (
                 <>
                   <Separator />
@@ -252,6 +258,12 @@ export default async function AdmissionDetailPage({
               )}
             </CardContent>
           </Card>
+
+          <StudentDocuments
+            admissionId={admission.id}
+            documentGroups={admission.documentGroups}
+            documents={admission.documents}
+          />
 
           {/* Course Information */}
           <Card>
@@ -294,70 +306,6 @@ export default async function AdmissionDetailPage({
             </CardContent>
           </Card>
 
-          {/* Billing Histry  */}
-          {serviceBill &&
-            serviceBillHistory.success &&
-            serviceBillHistory.data &&
-            serviceBillHistory.data.length > 0 && (
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Clock className="h-5 w-5" />
-                    Service Payment History
-                  </CardTitle>
-                  <CardDescription>
-                    Transaction history for service billing
-                  </CardDescription>
-                </CardHeader>
-                <CardContent>
-                  <div className="space-y-3">
-                    {serviceBillHistory.data.map((item, index) => (
-                      <div
-                        key={item.id}
-                        className={`flex items-center justify-between p-4 rounded-lg border ${
-                          index === 0
-                            ? "bg-blue-50 border-blue-200"
-                            : "bg-gray-50"
-                        }`}
-                      >
-                        <div className="flex-1">
-                          <div className="flex items-center gap-2 mb-1">
-                            <IndianRupee className="h-4 w-4 text-gray-600" />
-                            <span className="font-semibold text-lg">
-                              {formatCurrency(item.amount)}
-                            </span>
-                            {index === 0 && (
-                              <Badge variant="secondary" className="text-xs">
-                                Latest
-                              </Badge>
-                            )}
-                          </div>
-                          <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                            <div className="flex items-center gap-1">
-                              <CalendarIcon className="h-3 w-3" />
-                              <span>{formatDate(item.createdAt)}</span>
-                            </div>
-                            {item.paymentMode && (
-                              <div className="flex items-center gap-1">
-                                <CreditCard className="h-3 w-3" />
-                                <span>{item.paymentMode}</span>
-                              </div>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-
-                  {serviceBillHistory.data.length === 0 && (
-                    <div className="text-center py-8 text-muted-foreground">
-                      <FileText className="h-12 w-12 mx-auto mb-3 opacity-50" />
-                      <p>No payment history available</p>
-                    </div>
-                  )}
-                </CardContent>
-              </Card>
-            )}
         </div>
 
         {/* Right Column */}
@@ -376,7 +324,7 @@ export default async function AdmissionDetailPage({
     {/* Fee Summary */}
     <div className="grid grid-cols-1 gap-4">
       {/* Balance */}
-      <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+      <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
         <div className="flex items-center gap-2">
           <CreditCard className="h-4 w-4 text-gray-600" />
           <span className="text-sm font-medium text-gray-700">Balance</span>
@@ -391,7 +339,7 @@ export default async function AdmissionDetailPage({
 
       {/* Agent Info (Optional) */}
       {admission?.agentName && (
-        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+        <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
           <div className="flex items-center gap-2">
             <User className="h-4 w-4 text-gray-600" />
             <span className="text-sm font-medium text-gray-700">
@@ -405,7 +353,7 @@ export default async function AdmissionDetailPage({
       )}
 
       {admission?.agentCommission != null && (
-        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+        <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
           <div className="flex items-center gap-2">
             <IndianRupee className="h-4 w-4 text-gray-600" />
             <span className="text-sm font-medium text-gray-700">
@@ -420,7 +368,7 @@ export default async function AdmissionDetailPage({
 
       {/* Next Due Date */}
       {admission?.nextDueDate && (
-        <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+        <div className="flex items-center justify-between p-3 bg-muted/50 rounded-lg">
           <div className="flex items-center gap-2">
             <AlertCircle className="h-4 w-4 text-orange-600" />
             <span className="text-sm font-medium text-gray-700">Next Due</span>
@@ -443,133 +391,20 @@ export default async function AdmissionDetailPage({
   </CardContent>
 </Card>
 
-
-          {/* Service Billing */}
-          {serviceBill && (
-            <Card>
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Receipt className="h-5 w-5" />
-                  Service Billing
-                </CardTitle>
-                <CardDescription>
-                  Additional services and charges
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {/* Service Bill Summary */}
-                <div className="grid grid-cols-1 gap-4">
-                  <div className="flex items-center justify-between p-3 bg-blue-50 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <FileText className="h-4 w-4 text-blue-600" />
-                      <span className="text-sm font-medium text-blue-700">
-                        Bill ID
-                      </span>
-                    </div>
-                    <Badge variant="outline" className="font-mono text-xs">
-                      {serviceBill.billId}
-                    </Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <IndianRupee className="h-4 w-4 text-gray-600" />
-                      <span className="text-sm font-medium text-gray-700">
-                        Total Amount
-                      </span>
-                    </div>
-                    <span className="font-semibold">
-                      {formatCurrency(serviceBill.total)}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 bg-green-50 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <CreditCard className="h-4 w-4 text-green-600" />
-                      <span className="text-sm font-medium text-green-700">
-                        Paid
-                      </span>
-                    </div>
-                    <span className="font-semibold text-green-700">
-                      {formatCurrency(serviceBill.paid)}
-                    </span>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 bg-orange-50 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <AlertCircle className="h-4 w-4 text-orange-600" />
-                      <span className="text-sm font-medium text-orange-700">
-                        Balance
-                      </span>
-                    </div>
-                    <Badge
-                      variant={
-                        serviceBill.balance > 0 ? "destructive" : "secondary"
-                      }
-                      className="font-semibold"
-                    >
-                      {formatCurrency(serviceBill.balance)}
-                    </Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm font-medium text-gray-700">
-                        Status
-                      </span>
-                    </div>
-                    <Badge
-                      variant={
-                        serviceBill.status === "PAID"
-                          ? "default"
-                          : serviceBill.status === "PARTIALLY_PAID"
-                          ? "secondary"
-                          : "outline"
-                      }
-                    >
-                      {serviceBill.status.replace("_", " ")}
-                    </Badge>
-                  </div>
-
-                  <div className="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
-                    <div className="flex items-center gap-2">
-                      <CalendarIcon className="h-4 w-4 text-gray-600" />
-                      <span className="text-sm font-medium text-gray-700">
-                        Bill Date
-                      </span>
-                    </div>
-                    <span className="text-sm font-medium">
-                      {formatDate(serviceBill.billDate)}
-                    </span>
-                  </div>
-                </div>
-
-                <Separator />
-
-                <Link href={`/services/${serviceBill.id}`}>
-                  <Button className="w-full" variant="outline">
-                    <ExternalLink className="mr-2 h-4 w-4" />
-                    View Service Details
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-          )}
-
           {/* Admission Information */}
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
                 <FileText className="h-5 w-5" />
-                Admission Information
+                Student Information
               </CardTitle>
-              <CardDescription>Admission record details</CardDescription>
+              <CardDescription>Student record details</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-3">
                 <div>
                   <label className="text-sm font-medium text-muted-foreground">
-                    Admission Number
+                    Student Number
                   </label>
                   <p className="font-medium font-mono text-sm">
                     {admission.admissionNumber}

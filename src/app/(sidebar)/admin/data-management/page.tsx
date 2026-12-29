@@ -1,5 +1,9 @@
 "use client";
 
+import { InternationalCourseOptions } from "@/components/international-course/option-manager";
+import { DomesticCourseOptions } from "@/components/domestic-course/option-manager";
+import { CourseOptionsSection } from "@/components/course-options-section";
+import { CreateCourseForm, courseSchema, type CourseForm } from "@/components/add-course-dialog";
 import { useState, useEffect } from "react";
 import {
   Card,
@@ -64,6 +68,7 @@ import {
   Wrench,
 } from "lucide-react";
 import {
+  getDataManagementPage,
   getAllRoles,
   getAllCourses,
   getAllBranches,
@@ -71,7 +76,6 @@ import {
   createRole,
   updateRole,
   deleteRole,
-  createCourse,
   updateCourse,
   deleteCourse,
   createBranch,
@@ -104,18 +108,7 @@ const roleSchema = z.object({
   description: z.string().optional(),
 });
 
-const courseSchema = z.object({
-  name: z.string().min(1, "Name is required"),
-  description: z.string().optional(),
-  duration: z.string().optional(),
-  courseFee: z.coerce.number().min(1, "Course Fee is required"),
-  admissionFee: z.coerce.number().min(1, "Admission Fee is required"),
-  semesterFee: z.coerce
-    .number()
-    .min(0, "Semester Fee must be 0 or more")
-    .optional()
-    .nullable(),
-});
+
 
 const branchSchema = z.object({
   name: z.string().min(1, "Name is required"),
@@ -138,7 +131,6 @@ const requiredServiceSchema = z.object({
 });
 
 type RoleForm = z.infer<typeof roleSchema>;
-type CourseForm = z.infer<typeof courseSchema>;
 type BranchForm = z.infer<typeof branchSchema>;
 type SourceForm = z.infer<typeof sourceSchema>;
 type RequiredServiceForm = z.infer<typeof requiredServiceSchema>;
@@ -159,6 +151,8 @@ export default function DataManagementPage() {
   const [dialogOpen, setDialogOpen] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<EditingItem | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [page, setPage] = useState(1);
+  const [total, setTotal] = useState(0);
 
   // Forms
   const roleForm = useForm<RoleForm>({ resolver: zodResolver(roleSchema) });
@@ -180,37 +174,24 @@ export default function DataManagementPage() {
   });
 
   useEffect(() => {
-    loadData();
-  }, []);
+    if (activeTab === "international-options" || activeTab === "domestic-options") return;
+    const timer = setTimeout(() => { void loadData(); }, searchQuery ? 300 : 0);
+    return () => clearTimeout(timer);
+  }, [activeTab, page, searchQuery]);
 
   const loadData = async () => {
     setIsLoading(true);
     try {
-      const [
-        rolesResult,
-        coursesResult,
-        branchesResult,
-        sourcesResult,
-        servicesResult,
-        requiredServicesResult,
-      ] = await Promise.all([
-        getAllRoles(),
-        getAllCourses(),
-        getAllBranches(),
-        getAllEnquirySources(),
-        getAllServices(),
-        getAllRequiredServices(),
-      ]);
-
-      if (rolesResult.success) setRoles(rolesResult.data as Role[]);
-      if (coursesResult.success) setCourses(coursesResult.data as Course[]);
-      if (branchesResult.success) setBranches(branchesResult.data as Branch[]);
-      if (sourcesResult.success)
-        setSources(sourcesResult.data as EnquirySource[]);
-      if (servicesResult.success) setServices(servicesResult.data as Service[]);
-      if (requiredServicesResult.success){
-        console.log("required" ,requiredServicesResult)
-         setRequiredServices(requiredServicesResult.data as RequiredService[]);
+      const result = await getDataManagementPage(activeTab, page, searchQuery);
+      if (!result.success) throw new Error(result.message);
+      setTotal(result.total);
+      switch (activeTab) {
+        case "roles": setRoles(result.data as Role[]); break;
+        case "courses": setCourses(result.data as Course[]); break;
+        case "required-services": setRequiredServices(result.data as RequiredService[]); break;
+        case "branches": setBranches(result.data as Branch[]); break;
+        case "sources": setSources(result.data as EnquirySource[]); break;
+        case "services": setServices(result.data as Service[]); break;
       }
     } catch {
       toast.error("Failed to load data");
@@ -257,18 +238,6 @@ export default function DataManagementPage() {
   };
 
   // Course handlers
-  const handleCreateCourse = async (data: CourseForm) => {
-    const result = await createCourse(data);
-    if (result.success) {
-      toast.success(result.message);
-      setDialogOpen(null);
-      courseForm.reset();
-      loadData();
-    } else {
-      toast.error(result.message);
-    }
-  };
-
   const handleUpdateCourse = async (data: CourseForm) => {
     if (!editingItem) return;
     const result = await updateCourse({ ...data, id: editingItem.id });
@@ -458,6 +427,7 @@ export default function DataManagementPage() {
           name: item.name,
           description: (item as Course).description || "",
           duration: (item as Course).duration || "",
+          studentType: (item as Course).studentType ?? undefined,
           courseFee: (item as Course).courseFee || 0,
           admissionFee: (item as Course).admissionFee || 0,
           semesterFee: (item as Course).semesterFee || 0,
@@ -500,11 +470,7 @@ export default function DataManagementPage() {
     data: unknown[],
     columns: string[]
   ) => {
-    const filteredData = data.filter((item) =>
-      (item as { name: string }).name
-        .toLowerCase()
-        .includes(searchQuery.toLowerCase())
-    );
+    const filteredData = data;
 
     return (
       <div className="space-y-4">
@@ -512,9 +478,9 @@ export default function DataManagementPage() {
           <div className="flex items-center space-x-2">
             <Search className="h-4 w-4 text-muted-foreground" />
             <Input
-              placeholder={`Search ${type}...`}
+              aria-label="Search records"
               value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
+              onChange={(e) => { setSearchQuery(e.target.value); setPage(1); }}
               className="max-w-sm"
             />
           </div>
@@ -542,6 +508,14 @@ export default function DataManagementPage() {
               {renderCreateForm(type)}
             </DialogContent>
           </Dialog>
+        </div>
+
+        <div className="flex items-center justify-between text-sm text-muted-foreground">
+          <span>{total} records · Page {page} of {Math.max(1, Math.ceil(total / 10))}</span>
+          <div className="flex gap-2">
+            <Button type="button" variant="outline" size="sm" disabled={page === 1 || isLoading} onClick={() => setPage(page - 1)}>Previous</Button>
+            <Button type="button" variant="outline" size="sm" disabled={page * 10 >= total || isLoading} onClick={() => setPage(page + 1)}>Next</Button>
+          </div>
         </div>
 
         <div className="rounded-md border">
@@ -729,7 +703,6 @@ export default function DataManagementPage() {
               <Input
                 id="role-name"
                 {...roleForm.register("name")}
-                placeholder="Enter role name (e.g., admin, telecaller)"
               />
               {roleForm.formState.errors.name && (
                 <p className="text-sm text-destructive">
@@ -742,7 +715,6 @@ export default function DataManagementPage() {
               <Textarea
                 id="role-description"
                 {...roleForm.register("description")}
-                placeholder="Enter role description"
               />
             </div>
             <div className="flex justify-end space-x-2">
@@ -759,97 +731,7 @@ export default function DataManagementPage() {
         );
 
       case "course":
-        return (
-          <form
-            onSubmit={courseForm.handleSubmit(handleCreateCourse)}
-            className="space-y-4"
-          >
-            <div className="space-y-2">
-              <Label htmlFor="course-name">Name</Label>
-              <Input
-                id="course-name"
-                {...courseForm.register("name")}
-                placeholder="Enter course name"
-              />
-              {courseForm.formState.errors.name && (
-                <p className="text-sm text-destructive">
-                  {courseForm.formState.errors.name.message}
-                </p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="course-description">Description</Label>
-              <Textarea
-                id="course-description"
-                {...courseForm.register("description")}
-                placeholder="Enter course description"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="course-duration">Duration</Label>
-              <Input
-                id="course-duration"
-                {...courseForm.register("duration")}
-                placeholder="e.g., 6 months"
-              />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit-course-fee">Course Fee</Label>
-              <Input
-                id="edit-course-fee"
-                type="number"
-                step="0.01"
-                {...courseForm.register("courseFee")}
-                placeholder="Enter course fee"
-              />
-              {courseForm.formState.errors.courseFee && (
-                <p className="text-sm text-destructive">
-                  {courseForm.formState.errors.courseFee.message}
-                </p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit-admission-fee">Admission Fee</Label>
-              <Input
-                id="edit-admission-fee"
-                type="number"
-                step="0.01"
-                {...courseForm.register("admissionFee")}
-                placeholder="Enter admission fee"
-              />
-              {courseForm.formState.errors.admissionFee && (
-                <p className="text-sm text-destructive">
-                  {courseForm.formState.errors.admissionFee.message}
-                </p>
-              )}
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="edit-semester-fee">Semester Fee (optional)</Label>
-              <Input
-                id="edit-semester-fee"
-                type="number"
-                step="0.01"
-                {...courseForm.register("semesterFee")}
-                placeholder="Enter semester fee (optional)"
-              />
-              {courseForm.formState.errors.semesterFee && (
-                <p className="text-sm text-destructive">
-                  {courseForm.formState.errors.semesterFee.message}
-                </p>
-              )}
-            </div>
-            <div className="flex justify-end space-x-2">
-              <Button
-                type="button"
-                variant="outline"
-                onClick={() => setDialogOpen(null)}
-              >
-                Cancel
-              </Button>
-              <Button type="submit">Create</Button>
-            </div>
-          </form>
-        );
+        return <CreateCourseForm onClose={() => setDialogOpen(null)} onSuccess={loadData} />;
 
       case "required-service":
         return (
@@ -862,7 +744,6 @@ export default function DataManagementPage() {
               <Input
                 id="required-service-name"
                 {...requiredServiceForm.register("name")}
-                placeholder="Enter required service name"
               />
               {requiredServiceForm.formState.errors.name && (
                 <p className="text-sm text-destructive">
@@ -894,7 +775,6 @@ export default function DataManagementPage() {
               <Input
                 id="branch-name"
                 {...branchForm.register("name")}
-                placeholder="Enter branch name"
               />
               {branchForm.formState.errors.name && (
                 <p className="text-sm text-destructive">
@@ -907,7 +787,6 @@ export default function DataManagementPage() {
               <Textarea
                 id="branch-address"
                 {...branchForm.register("address")}
-                placeholder="Enter branch address"
               />
             </div>
             <div className="grid grid-cols-2 gap-4">
@@ -916,7 +795,6 @@ export default function DataManagementPage() {
                 <Input
                   id="branch-phone"
                   {...branchForm.register("phone")}
-                  placeholder="Enter phone number"
                 />
               </div>
               <div className="space-y-2">
@@ -925,7 +803,6 @@ export default function DataManagementPage() {
                   id="branch-email"
                   type="email"
                   {...branchForm.register("email")}
-                  placeholder="Enter email address"
                 />
                 {branchForm.formState.errors.email && (
                   <p className="text-sm text-destructive">
@@ -958,7 +835,6 @@ export default function DataManagementPage() {
               <Input
                 id="source-name"
                 {...sourceForm.register("name")}
-                placeholder="Enter source name (e.g., Website, Instagram, Referral)"
               />
               {sourceForm.formState.errors.name && (
                 <p className="text-sm text-destructive">
@@ -989,7 +865,6 @@ export default function DataManagementPage() {
               <Input
                 id="service-name"
                 {...serviceForm.register("name")}
-                placeholder="Enter service name"
               />
               {serviceForm.formState.errors.name && (
                 <p className="text-sm text-destructive">
@@ -1004,7 +879,6 @@ export default function DataManagementPage() {
                 type="number"
                 step="0.01"
                 {...serviceForm.register("price")}
-                placeholder="Enter service price"
               />
               {serviceForm.formState.errors.price && (
                 <p className="text-sm text-destructive">
@@ -1031,29 +905,26 @@ export default function DataManagementPage() {
   };
 
   return (
-    <div className="flex flex-1 flex-col space-y-6 p-6">
+    <div className="mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col space-y-6 p-4 sm:p-6 lg:p-8">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">Data Management</h1>
+        <h1 className="text-[28px] font-semibold leading-tight tracking-tight text-foreground sm:text-[34px]">Data Management</h1>
         <p className="text-muted-foreground">
-          Manage system master data: roles, courses, branches, and enquiry
-          sources
+          Manage system master data and course form options.
         </p>
       </div>
 
       <Tabs
         value={activeTab}
-        onValueChange={setActiveTab}
+        onValueChange={(tab) => { setActiveTab(tab); setPage(1); setSearchQuery(""); }}
         className="space-y-6"
       >
-        <TabsList className="grid w-full grid-cols-6">
+        <TabsList className="grid w-full grid-cols-2 rounded-2xl sm:grid-cols-4 xl:grid-cols-7">
           <TabsTrigger value="roles" className="flex items-center space-x-2">
             <Package className="h-4 w-4" />
             <span>Roles</span>
           </TabsTrigger>
-          <TabsTrigger value="courses" className="flex items-center space-x-2">
-            <BookOpen className="h-4 w-4" />
-            <span>Courses</span>
-          </TabsTrigger>
+          <TabsTrigger value="international-options">International Options</TabsTrigger>
+          <TabsTrigger value="domestic-options">Domestic Options</TabsTrigger>
           <TabsTrigger value="required-services" className="flex items-center space-x-2">
             <BookOpen className="h-4 w-4" />
             <span>Required Services</span>
@@ -1077,7 +948,7 @@ export default function DataManagementPage() {
             <CardHeader>
               <CardTitle>User Roles</CardTitle>
               <CardDescription>
-                Manage user roles and permissions. Total: {roles.length}
+                Manage user roles and permissions. Total: {total}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -1086,33 +957,15 @@ export default function DataManagementPage() {
           </Card>
         </TabsContent>
 
-        <TabsContent value="courses">
-          <Card>
-            <CardHeader>
-              <CardTitle>Courses</CardTitle>
-              <CardDescription>
-                Manage available courses and programs. Total: {courses.length}
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              {renderDataTable("course", courses, [
-                "Name",
-                "Description",
-                "Duration",
-                "Course Fee",
-                "Admission Fee",
-                "Semester Fee",
-              ])}
-            </CardContent>
-          </Card>
-        </TabsContent>
+        <TabsContent value="international-options"><CourseOptionsSection section="international" /></TabsContent>
+        <TabsContent value="domestic-options"><CourseOptionsSection section="domestic" /></TabsContent>
 
         <TabsContent value="required-services">
           <Card>
             <CardHeader>
               <CardTitle>Required Services</CardTitle>
               <CardDescription>
-                Manage available required services and programs. Total: {requiredServices.length}
+                Manage available required services and programs. Total: {total}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -1129,7 +982,7 @@ export default function DataManagementPage() {
               <CardTitle>Branches</CardTitle>
               <CardDescription>
                 Manage institute branches and locations. Total:{" "}
-                {branches.length}
+                {total}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -1149,7 +1002,7 @@ export default function DataManagementPage() {
               <CardTitle>Enquiry Sources</CardTitle>
               <CardDescription>
                 Manage enquiry sources like website, referral, advertisement,
-                etc. Total: {sources.length}
+                etc. Total: {total}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -1163,7 +1016,7 @@ export default function DataManagementPage() {
               <CardTitle>Services</CardTitle>
               <CardDescription>
                 Manage additional services and their prices. Total:{" "}
-                {services.length}
+                {total}
               </CardDescription>
             </CardHeader>
             <CardContent>
@@ -1196,7 +1049,6 @@ export default function DataManagementPage() {
                   <Input
                     id="edit-role-name"
                     {...roleForm.register("name")}
-                    placeholder="Enter role name"
                   />
                   {roleForm.formState.errors.name && (
                     <p className="text-sm text-destructive">
@@ -1209,91 +1061,6 @@ export default function DataManagementPage() {
                   <Textarea
                     id="edit-role-description"
                     {...roleForm.register("description")}
-                    placeholder="Enter role description"
-                  />
-                </div>
-                <div className="flex justify-end space-x-2">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => (setDialogOpen(null), setEditingItem(null))}
-                  >
-                    Cancel
-                  </Button>
-                  <Button type="submit">Update</Button>
-                </div>
-              </form>
-            </DialogContent>
-          </Dialog>
-
-          <Dialog
-            open={dialogOpen === "edit-course"}
-            onOpenChange={(open) =>
-              !open && (setDialogOpen(null), setEditingItem(null))
-            }
-          >
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Edit Course</DialogTitle>
-                <DialogDescription>
-                  Update course information.
-                </DialogDescription>
-              </DialogHeader>
-              <form
-                onSubmit={courseForm.handleSubmit(handleUpdateCourse)}
-                className="space-y-4"
-              >
-                <div className="space-y-2">
-                  <Label htmlFor="edit-course-name">Name</Label>
-                  <Input
-                    id="edit-course-name"
-                    {...courseForm.register("name")}
-                    placeholder="Enter course name"
-                  />
-                  {courseForm.formState.errors.name && (
-                    <p className="text-sm text-destructive">
-                      {courseForm.formState.errors.name.message}
-                    </p>
-                  )}
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="edit-course-description">Description</Label>
-                  <Textarea
-                    id="edit-course-description"
-                    {...courseForm.register("description")}
-                    placeholder="Enter course description"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="edit-course-duration">Duration</Label>
-                  <Input
-                    id="edit-course-duration"
-                    {...courseForm.register("duration")}
-                    placeholder="e.g., 6 months"
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="Course Fee">Course Fee</Label>
-                  <Input
-                    id="edit-course-fee"
-                    {...courseForm.register("courseFee")}
-                    placeholder="Enter course fee"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="Admission Fee">Admission Fee</Label>
-                  <Input
-                    id="edit-admission-fee"
-                    {...courseForm.register("admissionFee")}
-                    placeholder="Enter admission fee"
-                  />
-                </div>
-                <div>
-                  <Label htmlFor="Semester Fee">Semester Fee</Label>
-                  <Input
-                    id="edit-semester-fee"
-                    {...courseForm.register("semesterFee")}
-                    placeholder="Enter semester fee"
                   />
                 </div>
                 <div className="flex justify-end space-x-2">
@@ -1332,7 +1099,6 @@ export default function DataManagementPage() {
         <Input
           id="edit-required-service-name"
           {...requiredServiceForm.register("name")}
-          placeholder="Enter required service name"
         />
         {requiredServiceForm.formState.errors.name && (
           <p className="text-sm text-destructive">
@@ -1375,7 +1141,6 @@ export default function DataManagementPage() {
                   <Input
                     id="edit-branch-name"
                     {...branchForm.register("name")}
-                    placeholder="Enter branch name"
                   />
                   {branchForm.formState.errors.name && (
                     <p className="text-sm text-destructive">
@@ -1388,7 +1153,6 @@ export default function DataManagementPage() {
                   <Textarea
                     id="edit-branch-address"
                     {...branchForm.register("address")}
-                    placeholder="Enter branch address"
                   />
                 </div>
                 <div className="grid grid-cols-2 gap-4">
@@ -1397,7 +1161,6 @@ export default function DataManagementPage() {
                     <Input
                       id="edit-branch-phone"
                       {...branchForm.register("phone")}
-                      placeholder="Enter phone number"
                     />
                   </div>
                   <div className="space-y-2">
@@ -1406,7 +1169,6 @@ export default function DataManagementPage() {
                       id="edit-branch-email"
                       type="email"
                       {...branchForm.register("email")}
-                      placeholder="Enter email address"
                     />
                     {branchForm.formState.errors.email && (
                       <p className="text-sm text-destructive">
@@ -1451,7 +1213,6 @@ export default function DataManagementPage() {
                   <Input
                     id="edit-source-name"
                     {...sourceForm.register("name")}
-                    placeholder="Enter source name"
                   />
                   {sourceForm.formState.errors.name && (
                     <p className="text-sm text-destructive">
@@ -1494,7 +1255,6 @@ export default function DataManagementPage() {
                   <Input
                     id="edit-service-name"
                     {...serviceForm.register("name")}
-                    placeholder="Enter service name"
                   />
                   {serviceForm.formState.errors.name && (
                     <p className="text-sm text-destructive">
@@ -1509,7 +1269,6 @@ export default function DataManagementPage() {
                     type="number"
                     step="0.01"
                     {...serviceForm.register("price")}
-                    placeholder="Enter service price"
                   />
                   {serviceForm.formState.errors.price && (
                     <p className="text-sm text-destructive">

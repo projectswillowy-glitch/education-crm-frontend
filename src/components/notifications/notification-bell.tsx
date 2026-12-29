@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Bell } from 'lucide-react';
 
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import {
     Popover,
@@ -12,9 +13,14 @@ import {
 import { NotificationList } from './notification-list';
 import { getNotifications } from '@/server/actions/notification';
 
-export function NotificationBell() {
+interface NotificationBellProps {
+    variant?: 'default' | 'dashboard';
+}
+
+export function NotificationBell({ variant = 'default' }: NotificationBellProps = {}) {
     const [unreadCount, setUnreadCount] = useState(0);
     const [open, setOpen] = useState(false);
+    const isDashboard = variant === 'dashboard';
 
     // Poll for unread count every 30 seconds
     useEffect(() => {
@@ -33,17 +39,30 @@ export function NotificationBell() {
     return (
         <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
-                <Button variant="ghost" size="icon" className="relative text-muted-foreground">
-                    <Bell className="h-5 w-5" />
+                <Button
+                    variant="ghost"
+                    size="icon"
+                    aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : 'Notifications'}
+                    className={cn(
+                        'relative size-10 rounded-xl bg-card text-foreground shadow-sm hover:bg-card/80',
+                        isDashboard && 'size-14 shrink-0 rounded-2xl bg-card text-foreground shadow-[0_4px_10px_rgba(16,32,51,0.08)] hover:bg-card/80 sm:size-15'
+                    )}
+                >
+                    <Bell className={isDashboard ? 'size-6' : 'size-5'} strokeWidth={1.7} aria-hidden="true" />
                     {unreadCount > 0 && (
-                        <span className="absolute -right-0.5 -top-0.5 flex h-4 w-4 items-center justify-center rounded-full bg-red-600 text-[10px] font-bold text-white ring-1 ring-background">
+                        <span
+                            aria-hidden="true"
+                            className={cn(
+                                'absolute flex h-4 min-w-4 items-center justify-center rounded-full bg-destructive px-0.5 text-[10px] font-bold text-white ring-2 ring-card',
+                                isDashboard ? 'right-2 top-2' : '-right-0.5 -top-0.5'
+                            )}
+                        >
                             {unreadCount > 9 ? '9+' : unreadCount}
                         </span>
                     )}
-                    <span className="sr-only">Notifications</span>
                 </Button>
             </PopoverTrigger>
-            <PopoverContent className="w-[380px] p-0" align="end">
+            <PopoverContent className="w-[380px] max-w-[calc(100vw-2rem)] p-0" align="end">
                 <NotificationList onOpenChange={setOpen} />
             </PopoverContent>
         </Popover>

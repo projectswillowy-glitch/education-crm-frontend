@@ -3,7 +3,8 @@ import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
 import { ProfileForm } from '@/components/profile/profile-form';
 import { ChangePasswordForm } from '@/components/profile/change-password-form';
-import { Separator } from '@/components/ui/separator';
+import { PageContainer, PageHeader } from '@/components/ui/page-header';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export const metadata = {
   title: 'Profile',
@@ -20,28 +21,26 @@ export default async function ProfilePage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div>
-        <h3 className="text-lg font-medium">Profile</h3>
-        <p className="text-sm text-muted-foreground">
-          Manage your account settings and preferences.
-        </p>
-      </div>
-      <Separator />
-      <div className="grid gap-6 md:grid-cols-2">
-        <div className="space-y-6">
-          <div>
-            <h4 className="text-sm font-medium mb-4">Personal Information</h4>
+    <PageContainer>
+      <PageHeader title="Profile" description="Manage your account settings and preferences." />
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Personal information</CardTitle>
+          </CardHeader>
+          <CardContent>
             <ProfileForm user={session.user} />
-          </div>
-        </div>
-        <div className="space-y-6">
-          <div>
-            <h4 className="text-sm font-medium mb-4">Security</h4>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-lg">Security</CardTitle>
+          </CardHeader>
+          <CardContent>
             <ChangePasswordForm />
-          </div>
-        </div>
+          </CardContent>
+        </Card>
       </div>
-    </div>
+    </PageContainer>
   );
 }
