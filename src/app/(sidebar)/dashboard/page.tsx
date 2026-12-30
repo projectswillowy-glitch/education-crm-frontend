@@ -1,9 +1,7 @@
 import { auth } from '@/lib/auth';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
-import { getDashboardData } from '@/lib/actions/dashboard';
-import { backendFetch } from '@/lib/api-client';
-import { getEnquiries } from '@/server/actions/enquiry';
+import { getDashboardOverview } from '@/lib/actions/dashboard';
 import type { Enquiry } from '@/types/enquiry';
 import { PageContainer } from '@/components/ui/page-header';
 import { DashboardTotals } from '@/components/dashboard/kpi-card';
@@ -31,17 +29,16 @@ export default async function Dashboard() {
   const isTelecaller = user.role === 'telecaller';
   const isExecutive = user.role === 'executive';
 
-  const [branch, dashboardData, enquiriesResult] = await Promise.all([
-    isExecutive && user.branch
-      ? backendFetch<{ name: string }>('/api/v1/ui/my-branch').catch(() => null)
-      : Promise.resolve(null),
-    getDashboardData(
-      isTelecaller ? user.id : undefined,
-      user.role || undefined,
-      isExecutive ? user.branch || undefined : undefined
-    ),
-    getEnquiries({ page: 1, limit: 5, sortBy: 'createdAt', sortOrder: 'desc' }),
-  ]);
+  let overview;
+  try {
+    overview = await getDashboardOverview();
+  } catch (error) {
+    if (error instanceof Error && 'status' in error && error.status === 401) {
+      redirect('/login?expired=1');
+    }
+    throw error;
+  }
+  const { branch, dashboard: dashboardData, recentEnquiries: enquiriesResult } = overview;
   const branchName = isExecutive && user.branch ? branch?.name || user.branch : undefined;
   if (!enquiriesResult.success && /authentication token|session revoked|sign in again/i.test(enquiriesResult.message || '')) {
     redirect('/login');

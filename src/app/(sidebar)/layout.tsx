@@ -1,3 +1,5 @@
+import { headers } from 'next/headers';
+import { getDashboardOverview } from '@/lib/actions/dashboard';
 import type { Metadata } from 'next';
 import './../globals.css';
 import { SidebarInset, SidebarProvider } from '@/components/ui/sidebar';
@@ -28,7 +30,10 @@ export default async function RootLayout({
 
   if (user) {
     try {
-      counts = await backendFetch('/api/v1/ui/sidebar-counts');
+      const pathname = (await headers()).get('x-crm-pathname');
+      counts = pathname === '/dashboard'
+        ? (await getDashboardOverview()).sidebarCounts
+        : await backendFetch('/api/v1/ui/sidebar-counts');
     } catch (err) {
       if (err instanceof Error && 'status' in err && err.status === 401) {
         redirect('/login?expired=1');

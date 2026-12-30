@@ -1,3 +1,5 @@
+import { cache } from 'react';
+import type { Enquiry } from '@/types/enquiry';
 import { DashboardData } from '@/types/dashboard';
 import { backendFetch } from '@/lib/api-client';
 
@@ -35,3 +37,20 @@ export async function getDashboardData(
     };
   }
 }
+
+export interface DashboardOverview {
+  dashboard: DashboardData;
+  recentEnquiries: {
+    success: boolean;
+    message: string;
+    data: Enquiry[];
+    pagination?: { page: number; limit: number; total: number; totalPages: number };
+  };
+  sidebarCounts: { enquiries: number };
+  branch: { name: string } | null;
+}
+
+// Page and layout share this promise only within the current server render.
+export const getDashboardOverview = cache(async (): Promise<DashboardOverview> => {
+  return backendFetch<DashboardOverview>('/api/v1/dashboard/overview');
+});
