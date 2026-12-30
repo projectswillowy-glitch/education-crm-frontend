@@ -1,3 +1,4 @@
+import { EnquiryPageProvider } from '@/components/enquiry/enquiry-page-context';
 import { Suspense } from 'react';
 import type { UserSession } from '@/lib/auth';
 import { headers } from 'next/headers';
@@ -26,28 +27,32 @@ export default async function RootLayout({
   }
   const { user } = session;
 
-  const isDashboard = (await headers()).get('x-crm-pathname') === '/dashboard';
+  const pathname = (await headers()).get('x-crm-pathname');
+  const isDashboard = pathname === '/dashboard';
+  const isEnquiries = pathname === '/enquiries';
 
   return (
-    <SidebarProvider
-      style={
-        {
-          '--sidebar-width': theme.sidebarWidth,
-          '--header-height': '0px',
-        } as React.CSSProperties
-      }
-    >
-      {isDashboard ? (
-        <Suspense fallback={<AppSidebar user={user} />}>
-          <SidebarWithCounts user={user} isDashboard />
-        </Suspense>
-      ) : (
-        <SidebarWithCounts user={user} isDashboard={false} />
-      )}
-      <SidebarInset>
-        <main className="flex-1 bg-background min-h-[calc(100vh-var(--header-height))]">{children}</main>
-      </SidebarInset>
-    </SidebarProvider>
+    <EnquiryPageProvider user={user}>
+      <SidebarProvider
+        style={
+          {
+            '--sidebar-width': theme.sidebarWidth,
+            '--header-height': '0px',
+          } as React.CSSProperties
+        }
+      >
+        {isEnquiries ? <AppSidebar user={user} /> : isDashboard ? (
+          <Suspense fallback={<AppSidebar user={user} />}>
+            <SidebarWithCounts user={user} isDashboard />
+          </Suspense>
+        ) : (
+          <SidebarWithCounts user={user} isDashboard={false} />
+        )}
+        <SidebarInset>
+          <main className="flex-1 bg-background min-h-[calc(100vh-var(--header-height))]">{children}</main>
+        </SidebarInset>
+      </SidebarProvider>
+    </EnquiryPageProvider>
   );
 }
 

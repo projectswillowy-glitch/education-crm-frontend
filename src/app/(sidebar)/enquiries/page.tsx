@@ -30,16 +30,16 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Search, Filter, Eye, Edit, Trash2, MoreVertical, UserPlus, ListTodo, Briefcase, FileText } from 'lucide-react';
-import { getEnquiries } from '@/server/actions/enquiry';
-import { getAllBranches } from '@/server/actions/data-management';
+import { getEnquiriesPage } from '@/server/actions/enquiry';
+import { useEnquiryPageCounts } from '@/components/enquiry/enquiry-page-context';
 import { ENQUIRY_STATUS_OPTIONS } from '@/constants/enquiry';
 import { toast } from 'sonner';
+import { EnquiryListSkeleton } from '@/components/enquiry/enquiry-list-skeleton';
 import { EnquiryMobileCard } from '@/components/enquiry/enquiry-mobile-card';
 import { useIsMobile } from '@/hooks/use-mobile';
 import { useDebounce } from '@/hooks/use-debounce';
 import { DataTablePagination } from '@/components/ui/data-table-pagination';
 import { Enquiry } from '@/types/enquiry';
-import { authClient } from '@/lib/auth-client';
 
 import { EnquiryFormDialog } from '@/components/enquiry/enquiry-form-dialog';
 import { ImportLeadsDialog } from '@/components/enquiry/import-leads-dialog';
@@ -59,21 +59,15 @@ import { Branch } from '@/types/data-management';
 
 export default function EnquiriesPage() {
   const router = useRouter();
+  const { setCounts, user } = useEnquiryPageCounts();
   const searchParams = useSearchParams();
   const isMobile = useIsMobile();
-  const { data: session } = authClient.useSession();
   const myEnquiries = searchParams.get('assigned') === 'me';
   const confirmedOnly = searchParams.get('status') === 'confirmed';
-  const assigneeId = myEnquiries ? session?.user?.id : undefined;
-  const userRole = session?.user?.role?.toLowerCase();
+  const assigneeId = myEnquiries ? user.id : undefined;
+  const userRole = user.role?.toLowerCase();
   const canAssign = userRole === 'admin' || userRole === 'manager';
 
-  // Debug: Log role for troubleshooting (remove in production)
-  useEffect(() => {
-    if (session?.user?.role) {
-      console.log('User role:', session.user.role, 'canAssign:', canAssign);
-    }
-  }, [session?.user?.role, canAssign]);
   const [search, setSearch] = useState('');
   const debouncedSearch = useDebounce(search, 300);
   const [currentPage, setCurrentPage] = useState(1);
@@ -125,24 +119,13 @@ export default function EnquiriesPage() {
     setCurrentPage(1);
   }, [debouncedSearch, filterBranchId, filterAssigned, pageSize, myEnquiries, confirmedOnly]);
 
-  // Fetch branches
-  useEffect(() => {
-    const fetchBranches = async () => {
-      const result = await getAllBranches();
-      if (result.success) {
-        setBranches(result.data as Branch[]);
-      }
-    };
-    fetchBranches();
-  }, []);
-
   // Fetch enquiries
   const fetchEnquiriesData = useCallback(async () => {
     if (myEnquiries && !assigneeId) return;
 
     setIsLoading(true);
     try {
-      const result = await getEnquiries({
+      const pageData = await getEnquiriesPage({
         page: currentPage,
         limit: pageSize,
         search: debouncedSearch.trim() || undefined,
@@ -152,6 +135,9 @@ export default function EnquiriesPage() {
         isAssigned: filterAssigned === 'all' ? undefined : filterAssigned === 'assigned',
       });
 
+      if (pageData.branches.success && pageData.branches.data) setBranches(pageData.branches.data);
+      if (pageData.sidebarCounts) setCounts(pageData.sidebarCounts);
+      const result = pageData.enquiries;
       if (result.success) {
         setEnquiries((result.data as Enquiry[]) || []);
         setPagination(result.pagination || null);
@@ -163,7 +149,7 @@ export default function EnquiriesPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, pageSize, debouncedSearch, filterBranchId, filterAssigned, myEnquiries, assigneeId, confirmedOnly]);
+  }, [currentPage, pageSize, debouncedSearch, filterBranchId, filterAssigned, myEnquiries, assigneeId, confirmedOnly, setCounts]);
 
   // Fetch enquiries on component mount and when filters change
   useEffect(() => {
@@ -369,14 +355,9 @@ export default function EnquiriesPage() {
             </div>
           </div>
         </CardHeader>
-        <CardContent className="p-0">
-          {isLoading && enquiries.length === 0 ? (
-            <div className="text-center py-16">
-              <div className="flex flex-col items-center justify-center space-y-3">
-                <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                <div className="text-sm text-muted-foreground">Loading enquiries...</div>
-              </div>
-            </div>
+        <CardContent className="p-0" aria-busy={isLoading}>
+          {isLoading ? (
+            <EnquiryListSkeleton isMobile={isMobile} rowCount={pageSize} bulkSelection={isBulkSelectionEnabled} />
           ) : enquiries.length === 0 ? (
             <div className="p-6">
               <EmptyState
@@ -387,11 +368,6 @@ export default function EnquiriesPage() {
             </div>
           ) : (
             <div className="relative">
-              {isLoading && (
-                <div className="absolute inset-0 bg-background/50 flex items-center justify-center z-10">
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                </div>
-              )}
               {isMobile ? (
                 // Mobile Card View
                 <div className="p-4 space-y-3">
@@ -472,7 +448,7 @@ export default function EnquiriesPage() {
                         </TableCell>
                         <TableCell>
                           <div className="text-sm">
-                            {enquiry.assignedTo?.id === session?.user?.id ? (
+                            {enquiry.assignedTo?.id === user.id ? (
                               <span className="font-semibold text-primary">Yourself</span>
                             ) : (
                               enquiry.assignedTo?.name || (
@@ -483,7 +459,7 @@ export default function EnquiriesPage() {
                         </TableCell>
                         <TableCell>
                           <div className="text-sm text-muted-foreground">
-                            {enquiry.assignedBy?.id === session?.user?.id ? (
+                            {enquiry.assignedBy?.id === user.id ? (
                               <span className="font-medium text-foreground">Yourself</span>
                             ) : (
                               enquiry.assignedBy?.name || (

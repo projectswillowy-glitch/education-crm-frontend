@@ -1,6 +1,7 @@
 'use client';
 
 import Link from 'next/link';
+import { useEnquiryPageCounts } from '@/components/enquiry/enquiry-page-context';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { IconInnerShadowTop } from '@tabler/icons-react';
@@ -31,6 +32,8 @@ interface AppSidebarProps extends React.ComponentProps<typeof Sidebar> {
 
 export function AppSidebar({ user, counts, ...props }: AppSidebarProps) {
   const pathname = usePathname();
+  const { counts: enquiryCounts } = useEnquiryPageCounts();
+  const activeCounts = enquiryCounts ?? counts;
   const { setOpenMobile } = useSidebar();
 
   useEffect(() => {
@@ -38,8 +41,8 @@ export function AppSidebar({ user, counts, ...props }: AppSidebarProps) {
   }, [pathname, setOpenMobile]);
 
   const navMainWithCounts = SIDEBAR_DATA.navMain.map((item) => {
-    if (item.title === 'Enquiries' && counts?.enquiries) {
-      return { ...item, badge: counts.enquiries };
+    if (item.title === 'Enquiries' && activeCounts?.enquiries) {
+      return { ...item, badge: activeCounts.enquiries };
     }
     return item;
   });

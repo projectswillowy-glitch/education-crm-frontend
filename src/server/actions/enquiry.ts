@@ -1,6 +1,8 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import type { Branch } from '@/types/data-management';
 import { auth } from '@/lib/auth';
 import { headers } from 'next/headers';
 import {
@@ -71,21 +73,7 @@ export async function createEnquiry(data: CreateEnquiryInput): Promise<ActionRes
 
 export async function getEnquiries(filters: EnquiryFilters = {}): Promise<ActionResponse> {
   try {
-    const params: Record<string, any> = {
-      page: filters.page || 1,
-      limit: filters.limit || 20,
-      search: filters.search || undefined,
-      status: Array.isArray(filters.status) ? filters.status.join(',') : filters.status || undefined,
-      branchId: filters.branchId || undefined,
-      assignedToUserId: filters.assignedToUserId || undefined,
-      preferredCourseId: filters.preferredCourseId || undefined,
-      serviceId: filters.requiredServiceId || undefined,
-      source: filters.enquirySourceId || undefined,
-      startDate: filters.dateFrom ? new Date(filters.dateFrom).toISOString() : undefined,
-      endDate: filters.dateTo ? new Date(filters.dateTo).toISOString() : undefined,
-      sortBy: filters.sortBy || 'createdAt',
-      sortOrder: filters.sortOrder || 'desc',
-    };
+    const params = enquiryQueryParams(filters);
 
     return await backendFetch<ActionResponse>('/api/v1/enquiries', {
       method: 'GET',
@@ -311,6 +299,58 @@ export async function getUsers(branchId?: string): Promise<ActionResponse> {
     return {
       success: false,
       message: error.message || 'Failed to fetch users',
+    };
+  }
+}
+
+function enquiryQueryParams(filters: EnquiryFilters) {
+  return {
+      page: filters.page || 1,
+      limit: filters.limit || 20,
+      search: filters.search || undefined,
+      status: Array.isArray(filters.status) ? filters.status.join(',') : filters.status || undefined,
+      branchId: filters.branchId || undefined,
+      assignedToUserId: filters.assignedToUserId || undefined,
+      preferredCourseId: filters.preferredCourseId || undefined,
+      serviceId: filters.requiredServiceId || undefined,
+      source: filters.enquirySourceId || undefined,
+      startDate: filters.dateFrom ? new Date(filters.dateFrom).toISOString() : undefined,
+      endDate: filters.dateTo ? new Date(filters.dateTo).toISOString() : undefined,
+      sortBy: filters.sortBy || 'createdAt',
+      sortOrder: filters.sortOrder || 'desc',
+    };
+}
+
+export async function getEnquiriesPage(filters: EnquiryFilters = {}) {
+  try {
+    const result = await backendFetch<{
+      enquiries: ActionResponse & { pagination?: { page: number; limit: number; total: number; pages: number; totalPages?: number } };
+      branches: ActionResponse<Branch[]>;
+      sidebarCounts: { enquiries: number };
+    }>('/api/v1/enquiries/page-data', {
+      params: {
+        ...enquiryQueryParams(filters),
+        isAssigned: filters.isAssigned === undefined ? undefined : String(filters.isAssigned),
+      },
+    });
+    return {
+      ...result,
+      enquiries: {
+        ...result.enquiries,
+        pagination: result.enquiries.pagination ? {
+          ...result.enquiries.pagination,
+          pages: result.enquiries.pagination.totalPages ?? result.enquiries.pagination.pages,
+        } : undefined,
+      },
+    };
+  } catch (error) {
+    if (error instanceof Error && 'status' in error && error.status === 401) {
+      redirect('/login?expired=1');
+    }
+    return {
+      enquiries: { success: false, message: error instanceof Error ? error.message : 'Failed to fetch enquiries' } as ActionResponse,
+      branches: { success: false, message: 'Failed to fetch branches' } as ActionResponse<Branch[]>,
+      sidebarCounts: undefined,
     };
   }
 }
