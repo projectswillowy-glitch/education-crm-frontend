@@ -1,8 +1,8 @@
-import { StudentList } from "@/components/student-list";
+import { StreamedStudentList } from "@/components/streamed-student-list";
 
 export default function InternationalApplicationsPage() {
   return (
-    <StudentList
+    <StreamedStudentList
       title="Applications"
       description="Students admitted to international courses."
       studentType="International"

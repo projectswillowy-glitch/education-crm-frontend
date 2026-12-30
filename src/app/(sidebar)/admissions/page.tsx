@@ -1,8 +1,8 @@
-import { StudentList } from "@/components/student-list";
+import { StreamedStudentList } from "@/components/streamed-student-list";
 
 export default function AdmissionsPage() {
   return (
-    <StudentList
+    <StreamedStudentList
       title="Students"
       description="Manage enrolled students, academic course assignments, and student profiles."
     />

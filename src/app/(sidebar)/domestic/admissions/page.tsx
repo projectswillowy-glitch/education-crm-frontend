@@ -1,8 +1,8 @@
-import { StudentList } from "@/components/student-list";
+import { StreamedStudentList } from "@/components/streamed-student-list";
 
 export default function DomesticAdmissionsPage() {
   return (
-    <StudentList
+    <StreamedStudentList
       title="Admissions"
       description="Domestic students across all admission statuses, including pending admissions."
       studentType="Domestic"

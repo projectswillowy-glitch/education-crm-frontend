@@ -1,5 +1,6 @@
 "use client";
 
+import { StudentListSkeleton } from "./student-list-skeleton";
 import Link from "next/link";
 import { RecordLink } from "@/components/ui/record-link";
 import { useState, useEffect, useCallback } from "react";
@@ -96,13 +97,14 @@ interface AdmissionListResponse {
   totalPages: number;
 }
 
-interface StudentListProps {
+export interface StudentListProps {
+  initial?: { scope: string; data: import("@/types/list-page-cache").ListData["students"] };
   title: string;
   description: string;
   studentType?: StudentType;
 }
 
-export function StudentList({ title, description, studentType }: StudentListProps) {
+export function StudentList({ title, description, studentType, initial }: StudentListProps) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const enquiryId = searchParams.get("enquiryId");
@@ -127,7 +129,7 @@ export function StudentList({ title, description, studentType }: StudentListProp
     search: debouncedSearch.trim() || undefined,
     status: statusFilter === "ALL" ? undefined : statusFilter,
     courseId: courseFilter === "ALL" ? undefined : courseFilter,
-  });
+  }, currentPage === 1 && pageSize === 10 && !debouncedSearch.trim() && statusFilter === "ALL" && courseFilter === "ALL" ? initial : undefined);
   const admissions = list.data?.data?.admissions || [];
   const available = list.data?.courses?.data || [];
   const courses: SimpleCourse[] = studentType ? available.filter(course => course.studentType === studentType) : available;
@@ -381,7 +383,7 @@ export function StudentList({ title, description, studentType }: StudentListProp
         <CardContent className="p-0" aria-busy={list.refreshing}>
           {isLoading && admissions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
-              <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent mb-3" />
+              <StudentListSkeleton />
               <p className="text-xs font-medium text-muted-foreground">Loading admissions...</p>
             </div>
           ) : admissions.length === 0 ? (

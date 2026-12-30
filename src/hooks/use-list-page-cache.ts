@@ -1,13 +1,13 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { useEnquiryPageCounts } from '@/components/enquiry/enquiry-page-context';
 import { clearDashboardCache } from '@/lib/dashboard-client-cache';
 import { getListCache, invalidateListCaches } from '@/lib/list-client-cache';
 import { refreshListPage } from '@/server/actions/list-page-cache';
-import type { ListInputs, ListKind } from '@/types/list-page-cache';
+import type { ListData, ListInputs, ListKind } from '@/types/list-page-cache';
 
-export function useListPageCache<K extends ListKind>(kind: K, input: ListInputs[K]) {
+export function useListPageCache<K extends ListKind>(kind: K, input: ListInputs[K], initial?: { scope: string; data: ListData[K] }) {
   const { scope, setCounts } = useEnquiryPageCounts();
   const [authFailure, setAuthFailure] = useState<{ scope: string; status: number; message: string } | null>(null);
   const query = JSON.stringify(input);
@@ -20,7 +20,11 @@ export function useListPageCache<K extends ListKind>(kind: K, input: ListInputs[
     return result.data;
   }), [cache, scope, kind, query]);
 
-  useEffect(() => { void refresh(); }, [refresh]);
+  useEffect(() => {
+    if (initial?.scope === scope && !initialized.current && !cache.getSnapshot(scope).data) {
+      void cache.refresh(scope, async () => initial.data);
+    } else void refresh();
+  }, [refresh, cache, scope, initial]);
   useEffect(() => {
     const invalidated = (event: Event) => {
       const changed = (event as CustomEvent<ListKind | undefined>).detail;
@@ -40,6 +44,9 @@ export function useListPageCache<K extends ListKind>(kind: K, input: ListInputs[
   }, [snapshot.error, scope]);
   const invalidate = useCallback(() => invalidateListCaches(kind), [kind]);
   const failure = authFailure?.scope === scope ? authFailure : null;
-  return { ...snapshot, data: failure ? null : snapshot.data, error: failure || snapshot.error,
-    refresh, invalidate, isLoading: !failure && !snapshot.data && !snapshot.error };
+  const initialized = useRef(false);
+  if (snapshot.scope !== null) initialized.current = true;
+  const data = !initialized.current && initial?.scope === scope ? initial.data : snapshot.data;
+  return { ...snapshot, data: failure ? null : data, error: failure || snapshot.error,
+    refresh, invalidate, isLoading: !failure && !data && !snapshot.error };
 }
