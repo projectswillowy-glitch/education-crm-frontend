@@ -12,7 +12,7 @@ export function EnquiryListSkeleton({ isMobile = false, rowCount = 10, bulkSelec
   const count = Math.min(rowCount, 10);
   return (
     <div role="status" aria-label="Loading enquiries" className="motion-reduce:[&_*]:animate-none">
-      <span className="sr-only">Loading enquiries…</span>
+      <span className="sr-only">Loading enquiriesâ€¦</span>
       <div aria-hidden="true">
         {isMobile ? (
           <div className="space-y-3 p-4">
