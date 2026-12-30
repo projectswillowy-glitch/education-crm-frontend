@@ -1,3 +1,5 @@
+import { Suspense } from 'react';
+import type { UserSession } from '@/lib/auth';
 import { headers } from 'next/headers';
 import { getDashboardOverview } from '@/lib/actions/dashboard';
 import type { Metadata } from 'next';
@@ -24,23 +26,7 @@ export default async function RootLayout({
   }
   const { user } = session;
 
-  let counts = {
-    enquiries: 0,
-  };
-
-  if (user) {
-    try {
-      const pathname = (await headers()).get('x-crm-pathname');
-      counts = pathname === '/dashboard'
-        ? (await getDashboardOverview()).sidebarCounts
-        : await backendFetch('/api/v1/ui/sidebar-counts');
-    } catch (err) {
-      if (err instanceof Error && 'status' in err && err.status === 401) {
-        redirect('/login?expired=1');
-      }
-      console.error('Failed to fetch sidebar counts:', err);
-    }
-  }
+  const isDashboard = (await headers()).get('x-crm-pathname') === '/dashboard';
 
   return (
     <SidebarProvider
@@ -51,10 +37,31 @@ export default async function RootLayout({
         } as React.CSSProperties
       }
     >
-      <AppSidebar user={user} counts={counts} />
+      {isDashboard ? (
+        <Suspense fallback={<AppSidebar user={user} />}>
+          <SidebarWithCounts user={user} isDashboard />
+        </Suspense>
+      ) : (
+        <SidebarWithCounts user={user} isDashboard={false} />
+      )}
       <SidebarInset>
         <main className="flex-1 bg-background min-h-[calc(100vh-var(--header-height))]">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );
+}
+
+async function SidebarWithCounts({ user, isDashboard }: { user: UserSession; isDashboard: boolean }) {
+  let counts = { enquiries: 0 };
+  try {
+    counts = isDashboard
+      ? (await getDashboardOverview()).sidebarCounts
+      : await backendFetch('/api/v1/ui/sidebar-counts');
+  } catch (err) {
+    if (err instanceof Error && 'status' in err && err.status === 401) {
+      redirect('/login?expired=1');
+    }
+    console.error('Failed to fetch sidebar counts:', err);
+  }
+  return <AppSidebar user={user} counts={counts} />;
 }

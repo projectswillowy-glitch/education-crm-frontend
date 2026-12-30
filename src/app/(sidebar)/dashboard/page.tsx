@@ -1,3 +1,6 @@
+import { Suspense } from 'react';
+import type { UserSession } from '@/lib/auth';
+import { DashboardSkeleton } from '@/components/dashboard/dashboard-skeleton';
 import { auth } from '@/lib/auth';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -25,7 +28,14 @@ export default async function Dashboard() {
     redirect('/login');
   }
 
-  const { user } = session;
+  return (
+    <Suspense fallback={<DashboardSkeleton />}>
+      <DashboardContent user={session.user} />
+    </Suspense>
+  );
+}
+
+async function DashboardContent({ user }: { user: UserSession }) {
   const isTelecaller = user.role === 'telecaller';
   const isExecutive = user.role === 'executive';
 
