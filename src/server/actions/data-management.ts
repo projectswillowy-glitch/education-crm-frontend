@@ -24,7 +24,7 @@ interface ActionResponse<T = unknown> {
 }
 
 export async function getDataManagementPage(tab: string, page: number, search: string) {
-  return backendFetch<ActionResponse & { total: number }>('/api/v1/workflows/data-management/listPage', {
+  return backendFetch<ActionResponse & { total: number; sidebarCounts: { enquiries: number } }>('/api/v1/workflows/data-management/managementPage', {
     method: 'POST', body: JSON.stringify({ tab, page, search }),
   });
 }

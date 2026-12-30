@@ -1,4 +1,5 @@
 "use client";
+import { publishSidebarCounts } from '@/lib/sidebar-counts-events';
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
@@ -74,6 +75,7 @@ export function ExpenseReportContent() {
       setError(null);
 
       const result = await getExpenseReport(filtersRef.current);
+      publishSidebarCounts(result?.data?.sidebarCounts);
 
       if (result?.data) {
         setReportData(result.data);

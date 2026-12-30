@@ -1,4 +1,5 @@
 'use client';
+import { publishSidebarCounts } from '@/lib/sidebar-counts-events';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -52,6 +53,7 @@ export default function ExpenseDetailPage({ params }: ExpenseDetailPageProps) {
     setIsLoading(true);
     try {
       const result = await getExpenseByIdAction({ id: expenseId });
+      publishSidebarCounts(result?.data?.sidebarCounts);
 
       if (result?.data?.success) {
         setExpense(result.data.data);

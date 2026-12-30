@@ -1,5 +1,7 @@
 "use client";
 
+import Link from "next/link";
+import { RecordLink } from "@/components/ui/record-link";
 import { useState, useEffect, useCallback } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -8,7 +10,9 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { authClient } from "@/lib/auth-client";
+import { useListPageCache } from "@/hooks/use-list-page-cache";
+import { ListCacheNotice } from "@/components/list-cache-notice";
+import { useEnquiryPageCounts } from "@/components/enquiry/enquiry-page-context";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -45,10 +49,7 @@ import {
   UserCheck,
 } from "lucide-react";
 import {
-  getAdmissions,
   getAdmissionById,
-  getCoursesForAdmission,
-  getEnquirySourcesForAdmission,
   deleteAdmission,
 } from "@/server/actions/admission-actions";
 import { getEnquiry } from "@/server/actions/enquiry";
@@ -107,10 +108,10 @@ export function StudentList({ title, description, studentType }: StudentListProp
   const enquiryId = searchParams.get("enquiryId");
 
   // Get current user session for role-based access control
-  const { data: session } = authClient.useSession();
+  const { user } = useEnquiryPageCounts();
 
   // Check if current user is admin
-  const isAdmin = session?.user?.role === "admin";
+  const isAdmin = user.role === "admin";
 
   const [search, setSearch] = useState("");
   const debouncedSearch = useDebounce(search, 300);
@@ -121,16 +122,19 @@ export function StudentList({ title, description, studentType }: StudentListProp
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const [admissions, setAdmissions] = useState<AdmissionWithRelations[]>([]);
-  const [courses, setCourses] = useState<SimpleCourse[]>([]);
-  const [enquirySources, setEnquirySources] = useState<EnquirySource[]>([]);
-  const [pagination, setPagination] = useState<{
-    page: number;
-    limit: number;
-    total: number;
-    pages: number;
-  } | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
+  const list = useListPageCache("students", {
+    page: currentPage, limit: pageSize, studentType,
+    search: debouncedSearch.trim() || undefined,
+    status: statusFilter === "ALL" ? undefined : statusFilter,
+    courseId: courseFilter === "ALL" ? undefined : courseFilter,
+  });
+  const admissions = list.data?.data?.admissions || [];
+  const available = list.data?.courses?.data || [];
+  const courses: SimpleCourse[] = studentType ? available.filter(course => course.studentType === studentType) : available;
+  const enquirySources = list.data?.sources?.data || [];
+  const result = list.data?.data;
+  const pagination = result ? { page: result.currentPage, limit: pageSize, total: result.totalCount, pages: result.totalPages } : null;
+  const isLoading = list.isLoading;
 
   // Reset page to 1 when filters or debounced search change
   useEffect(() => {
@@ -181,84 +185,7 @@ export function StudentList({ title, description, studentType }: StudentListProp
     fetchEnquiryData();
   }, [enquiryId, router]);
 
-  // Fetch initial data
-  useEffect(() => {
-    const fetchInitialData = async () => {
-      try {
-        const coursesResult = await getCoursesForAdmission();
-        if (coursesResult.data?.success) {
-          const available: SimpleCourse[] = coursesResult.data.data || [];
-          setCourses(studentType ? available.filter(course => course.studentType === studentType) : available);
-        }
-
-        const enquirySourcesResult = await getEnquirySourcesForAdmission();
-        if (enquirySourcesResult.data?.success) {
-          setEnquirySources(enquirySourcesResult.data.data || []);
-        }
-      } catch (error) {
-        console.error("Error fetching initial data:", error);
-        setCourses([]);
-        setEnquirySources([]);
-      }
-    };
-
-    fetchInitialData();
-  }, [studentType]);
-
-  // Fetch admissions
-  const fetchAdmissionsData = useCallback(async () => {
-    setIsLoading(true);
-    try {
-      const filters: {
-        page: number;
-        limit: number;
-        search?: string;
-        status?: AdmissionStatus;
-        courseId?: string;
-        studentType?: StudentType;
-      } = {
-        page: currentPage,
-        limit: pageSize,
-        studentType,
-      };
-
-      if (debouncedSearch.trim()) filters.search = debouncedSearch.trim();
-      if (statusFilter !== "ALL") filters.status = statusFilter;
-      if (courseFilter !== "ALL") filters.courseId = courseFilter;
-
-      const result = await getAdmissions(filters);
-
-      if (result.data?.success) {
-        const data = result.data.data as AdmissionListResponse;
-        setAdmissions(data.admissions || []);
-        setPagination({
-          page: data.currentPage,
-          limit: pageSize,
-          total: data.totalCount,
-          pages: data.totalPages,
-        });
-      } else {
-        toast.error(result.serverError || "Failed to fetch students");
-      }
-    } catch (error) {
-      console.error("Error fetching admissions:", error);
-      toast.error("Failed to fetch students");
-    } finally {
-      setIsLoading(false);
-    }
-  }, [currentPage, pageSize, debouncedSearch, statusFilter, courseFilter, studentType]);
-
-  useEffect(() => {
-    fetchAdmissionsData();
-  }, [fetchAdmissionsData]);
-
-  const refreshAdmissions = useCallback(() => {
-    fetchAdmissionsData();
-  }, [fetchAdmissionsData]);
-
-  const handleViewAdmission = (admissionId: string) => {
-    router.push(`/admissions/${admissionId}`);
-  };
+  const refreshAdmissions = list.invalidate;
 
   const handleEditAdmission = async (admission: AdmissionWithRelations) => {
     if (!isAdmin) {
@@ -367,6 +294,8 @@ export function StudentList({ title, description, studentType }: StudentListProp
         }
       />
 
+      <ListCacheNotice error={list.error} hasData={!!list.data} refreshing={list.refreshing} onRetry={list.refresh} />
+
       {/* Enquiry Banner if prefilled */}
       {enquiryData && (
         <div className="flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs text-primary">
@@ -449,7 +378,7 @@ export function StudentList({ title, description, studentType }: StudentListProp
             {studentType ? title : "Student Records"} {pagination?.total ? `(${pagination.total})` : ""}
           </CardTitle>
         </CardHeader>
-        <CardContent className="p-0">
+        <CardContent className="p-0" aria-busy={list.refreshing}>
           {isLoading && admissions.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-16 text-center">
               <div className="h-7 w-7 animate-spin rounded-full border-2 border-primary border-t-transparent mb-3" />
@@ -471,11 +400,6 @@ export function StudentList({ title, description, studentType }: StudentListProp
             />
           ) : (
             <div className="relative overflow-x-auto">
-              {isLoading && (
-                <div className="absolute inset-0 bg-background/50 backdrop-blur-[1px] flex items-center justify-center z-10">
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary border-t-transparent" />
-                </div>
-              )}
               <Table>
                 <TableHeader>
                   <TableRow>
@@ -492,11 +416,12 @@ export function StudentList({ title, description, studentType }: StudentListProp
                   {admissions.map((admission) => (
                     <TableRow
                       key={admission.id}
-                      className="hover:bg-muted/40 transition-colors cursor-pointer"
-                      onClick={() => handleViewAdmission(admission.id)}
+                      className="relative hover:bg-muted/40 transition-colors"
                     >
                       <TableCell className="font-mono text-xs font-semibold text-primary">
-                        {admission.admissionNumber}
+                        <RecordLink href={`/admissions/${admission.id}`} aria-label={`View ${admission.candidateName}`}>
+                          {admission.admissionNumber}
+                        </RecordLink>
                       </TableCell>
                       <TableCell>
                         <div className="flex flex-col">
@@ -527,7 +452,7 @@ export function StudentList({ title, description, studentType }: StudentListProp
                       <TableCell className="text-xs text-muted-foreground">
                         {formatDate(admission.createdAt)}
                       </TableCell>
-                      <TableCell className="text-right" onClick={(e) => e.stopPropagation()}>
+                      <TableCell className="relative z-20 text-right">
                         <DropdownMenu>
                           <DropdownMenuTrigger asChild>
                             <Button variant="ghost" size="sm" className="h-8 w-8 p-0">
@@ -537,11 +462,13 @@ export function StudentList({ title, description, studentType }: StudentListProp
                           </DropdownMenuTrigger>
                           <DropdownMenuContent align="end">
                             <DropdownMenuItem
-                              onClick={() => handleViewAdmission(admission.id)}
+                              asChild
                               className="text-xs"
                             >
-                              <Eye className="mr-2 h-3.5 w-3.5 text-muted-foreground" />
-                              View Profile
+                              <Link href={`/admissions/${admission.id}`} prefetch={false}>
+                                <Eye className="mr-2 h-3.5 w-3.5 text-muted-foreground" />
+                                View Profile
+                              </Link>
                             </DropdownMenuItem>
                             {isAdmin && (
                               <DropdownMenuItem

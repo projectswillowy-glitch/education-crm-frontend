@@ -21,7 +21,7 @@ const reportFiltersSchema = z.object({
 export const getTelecallerPerformanceReport = adminActionClient
   .schema(reportFiltersSchema)
   .action(async ({ parsedInput }) => {
-    return backendFetch('/api/v1/workflows/report-actions/getTelecallerPerformanceReport', {
+    return backendFetch('/api/v1/workflows/report-actions/getTelecallerPerformanceReportPage', {
       method: 'POST',
       body: JSON.stringify({ input: parsedInput }),
     });
@@ -66,7 +66,7 @@ export const getBranchAdmissionStats = executiveActionClient
 export const getAdmissionPaymentReport = executiveActionClient
   .schema(reportFiltersSchema)
   .action(async ({ parsedInput }) => {
-    return backendFetch('/api/v1/workflows/report-actions/getAdmissionPaymentReport', {
+    return backendFetch('/api/v1/workflows/report-actions/getAdmissionPaymentReportPage', {
       method: 'POST',
       body: JSON.stringify({ input: parsedInput }),
     });
@@ -75,7 +75,7 @@ export const getAdmissionPaymentReport = executiveActionClient
 export const getExpenseReport = executiveActionClient
   .schema(reportFiltersSchema)
   .action(async ({ parsedInput }) => {
-    return backendFetch('/api/v1/workflows/report-actions/getExpenseReport', {
+    return backendFetch('/api/v1/workflows/report-actions/getExpenseReportPage', {
       method: 'POST',
       body: JSON.stringify({ input: parsedInput }),
     });
@@ -84,7 +84,7 @@ export const getExpenseReport = executiveActionClient
 export const getInvoiceReport = executiveActionClient
   .schema(reportFiltersSchema)
   .action(async ({ parsedInput }) => {
-    return backendFetch('/api/v1/workflows/report-actions/getInvoiceReport', {
+    return backendFetch('/api/v1/workflows/report-actions/getInvoiceReportPage', {
       method: 'POST',
       body: JSON.stringify({ input: parsedInput }),
     });
@@ -93,7 +93,7 @@ export const getInvoiceReport = executiveActionClient
 export const getIncomeReport = executiveActionClient
   .schema(reportFiltersSchema)
   .action(async ({ parsedInput }) => {
-    return backendFetch('/api/v1/workflows/report-actions/getIncomeReport', {
+    return backendFetch('/api/v1/workflows/report-actions/getIncomeReportPage', {
       method: 'POST',
       body: JSON.stringify({ input: parsedInput }),
     });
@@ -102,7 +102,7 @@ export const getIncomeReport = executiveActionClient
 export const getPendingPaymentReport = executiveActionClient
   .schema(reportFiltersSchema)
   .action(async ({ parsedInput }) => {
-    return backendFetch('/api/v1/workflows/report-actions/getPendingPaymentReport', {
+    return backendFetch('/api/v1/workflows/report-actions/getPendingPaymentReportPage', {
       method: 'POST',
       body: JSON.stringify({ input: parsedInput }),
     });
@@ -134,7 +134,7 @@ export const exportFinancialReportCSV = executiveActionClient
 export const getReportDashboardData = executiveActionClient
   .schema(reportFiltersSchema)
   .action(async ({ parsedInput }) => {
-    return backendFetch('/api/v1/workflows/report-actions/getReportDashboardData', {
+    return backendFetch('/api/v1/workflows/report-actions/getReportDashboardDataPage', {
       method: 'POST',
       body: JSON.stringify({ input: parsedInput }),
     });
@@ -143,7 +143,7 @@ export const getReportDashboardData = executiveActionClient
 export const getBranchReport = executiveActionClient
   .schema(reportFiltersSchema)
   .action(async ({ parsedInput }) => {
-    return backendFetch('/api/v1/workflows/report-actions/getBranchReport', {
+    return backendFetch('/api/v1/workflows/report-actions/getBranchReportPage', {
       method: 'POST',
       body: JSON.stringify({ input: parsedInput }),
     });

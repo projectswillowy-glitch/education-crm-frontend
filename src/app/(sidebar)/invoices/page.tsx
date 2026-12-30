@@ -1,4 +1,5 @@
 'use client';
+import { publishSidebarCounts } from '@/lib/sidebar-counts-events';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -81,6 +82,7 @@ export default function InvoicesPage() {
         limit: pageSize,
         search: debouncedSearch.trim() || undefined,
       });
+      publishSidebarCounts(result?.data?.sidebarCounts);
 
       if (result.data?.success) {
         setInvoices((result.data.data || []) as InvoiceWithItems[]);

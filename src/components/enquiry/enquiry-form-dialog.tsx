@@ -1,5 +1,6 @@
 "use client";
 
+import { invalidateListCaches } from "@/lib/list-client-cache";
 import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -226,7 +227,8 @@ export function EnquiryFormDialog({
       setOpen(false);
       form.reset();
       setIsProcessingAction(false);
-      onSuccess?.();
+      invalidateListCaches();
+          onSuccess?.();
     } else if (actionResult?.serverError) {
       toast.error(
         `Error ${isEditMode ? "updating" : "creating"} enquiry: ${
@@ -302,6 +304,7 @@ export function EnquiryFormDialog({
           setOpen(false);
           form.reset();
           setIsProcessingAction(false);
+          invalidateListCaches();
           onSuccess?.();
         } else if (res?.serverError) {
           toast.error(`Error updating enquiry: ${res.serverError}`);
@@ -329,6 +332,7 @@ export function EnquiryFormDialog({
           setOpen(false);
           form.reset();
           setIsProcessingAction(false);
+          invalidateListCaches();
           onSuccess?.();
         } else if (res?.serverError) {
           toast.error(`Error creating enquiry: ${res.serverError}`);

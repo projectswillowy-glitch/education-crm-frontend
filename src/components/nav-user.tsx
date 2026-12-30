@@ -2,6 +2,7 @@
 
 import { IconDotsVertical, IconLogout, IconUserCircle } from '@tabler/icons-react';
 import { useAction } from 'next-safe-action/hooks';
+import { clearDashboardCache } from '@/lib/dashboard-client-cache';
 import { logoutAction } from '@/lib/actions/auth';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
@@ -37,6 +38,7 @@ export function NavUser({ user }: NavUserProps) {
   const initials = getInitials(user.name);
 
   const handleLogout = () => {
+    clearDashboardCache();
     executeLogout();
   };
 

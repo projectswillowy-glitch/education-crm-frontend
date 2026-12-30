@@ -75,7 +75,7 @@ export const getExpensesAction = authActionClient
   .inputSchema(getExpensesSchema.optional())
   .action(async ({ parsedInput }) => {
     try {
-      return await backendFetch('/api/v1/workflows/expense-actions/getExpensesAction', {
+      return await backendFetch('/api/v1/workflows/expense-actions/getExpensesPage', {
         method: 'POST',
         body: JSON.stringify({ input: parsedInput || {} }),
       });
@@ -89,7 +89,7 @@ export const getExpenseByIdAction = authActionClient
   .inputSchema(getExpenseSchema)
   .action(async ({ parsedInput }) => {
     try {
-      return await backendFetch('/api/v1/workflows/expense-actions/getExpenseByIdAction', {
+      return await backendFetch('/api/v1/workflows/expense-actions/getExpensePage', {
         method: 'POST',
         body: JSON.stringify({ input: parsedInput }),
       });

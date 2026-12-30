@@ -1,5 +1,6 @@
 'use client';
 
+import { invalidateListCaches } from "@/lib/list-client-cache";
 import { useState, useEffect } from 'react';
 import { useAction } from 'next-safe-action/hooks';
 import {
@@ -50,7 +51,8 @@ export function DeleteEnquiryDialog({
       toast.success(result.data.message || 'Enquiry deleted successfully');
       setOpen(false);
       setIsProcessing(false);
-      onSuccess?.();
+      invalidateListCaches();
+          onSuccess?.();
     } else if (result?.serverError) {
       toast.error(result.serverError);
       setIsProcessing(false);

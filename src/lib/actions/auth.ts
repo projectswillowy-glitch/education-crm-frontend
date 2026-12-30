@@ -222,3 +222,9 @@ export const getAllBranches = async () => {
   const res = await backendFetch<{ success: boolean; data: any[] }>('/api/v1/branches');
   return res.data || [];
 };
+
+export async function getUsersPage() {
+  const session = await auth.api.getSession();
+  if (session?.user.role !== 'admin') throw new Error('Unauthorized');
+  return backendFetch<{ users: any[]; roles: any[]; branches: any[]; sidebarCounts: { enquiries: number } }>('/api/v1/users/page-data');
+}

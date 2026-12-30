@@ -1,5 +1,6 @@
 "use client";
 
+import { invalidateListCaches } from "@/lib/list-client-cache";
 import { getBranches } from "@/server/actions/enquiry-action";
 import type { StudentType } from "@/types/data-management";
 import { studentLabels, type StudentProfile } from "@/types/admission";
@@ -290,6 +291,7 @@ export function AdmissionFormDialog({
           setIsOpen(false);
           setCurrentStep(0);
           form.reset();
+          invalidateListCaches();
           onSuccess?.();
         } else {
           toast.error(data?.message || "Failed to add student");
@@ -330,6 +332,7 @@ export function AdmissionFormDialog({
           setIsOpen(false);
           setCurrentStep(0);
           form.reset();
+          invalidateListCaches();
           onSuccess?.();
         } else {
           toast.error(data?.message || "Failed to update student");

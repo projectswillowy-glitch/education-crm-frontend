@@ -16,10 +16,11 @@ import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { getEnquiry } from '@/server/actions/enquiry';
+import { getEnquiryDetailPage } from '@/server/actions/enquiry';
 import { ENQUIRY_STATUS_OPTIONS } from '@/constants/enquiry';
 import { EnquiryStatus, type Enquiry } from '@/types/enquiry';
-import { authClient } from '@/lib/auth-client';
+import { useEnquiryPageCounts } from '@/components/enquiry/enquiry-page-context';
+import type { EnquiryActivityData } from './activity-actions';
 import { EnquiryActivity } from './enquiry-activity';
 import { QuickAction } from './quick-action';
 
@@ -74,10 +75,11 @@ const StatusUpdateDialog = dynamic(
 export default function EnquiryDetailPage() {
   const params = useParams();
   const enquiryId = params.id as string;
-  const { data: session } = authClient.useSession();
-  const userRole = session?.user?.role?.toLowerCase();
+  const { user, setCounts } = useEnquiryPageCounts();
+  const userRole = user.role?.toLowerCase();
   const canAssign = userRole === 'admin' || userRole === 'manager';
 
+  const [activity, setActivity] = useState<EnquiryActivityData | null>(null);
   const [enquiry, setEnquiry] = useState<Enquiry | null>(null);
 
   const [isLoading, setIsLoading] = useState(true);
@@ -88,9 +90,11 @@ export default function EnquiryDetailPage() {
   const fetchEnquiry = useCallback(async () => {
     setIsLoading(true);
     try {
-      const result = await getEnquiry(enquiryId);
+      const result = await getEnquiryDetailPage(enquiryId);
       if (result.success) {
-        setEnquiry(result.data as Enquiry);
+        setEnquiry(result.data.enquiry);
+        setActivity(result.data.activity);
+        setCounts(result.data.sidebarCounts);
       } else {
         toast.error(result.message || 'Failed to fetch enquiry');
       }
@@ -99,7 +103,7 @@ export default function EnquiryDetailPage() {
     } finally {
       setIsLoading(false);
     }
-  }, [enquiryId]);
+  }, [enquiryId, setCounts]);
 
   useEffect(() => {
     if (enquiryId) {
@@ -244,7 +248,7 @@ export default function EnquiryDetailPage() {
         </div>
       </section>
       <aside aria-label="Enquiry activity" className="min-h-0 min-w-0">
-        <EnquiryActivity key={enquiry.id + ':' + enquiry.assignedTo?.id} enquiryId={enquiry.id} />
+        <EnquiryActivity key={enquiry.id + ':' + enquiry.assignedTo?.id} enquiryId={enquiry.id} initialData={activity} />
       </aside>
 
       {canAssign && (

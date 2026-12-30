@@ -4,6 +4,7 @@ import { InternationalCourseOptions } from "@/components/international-course/op
 import { DomesticCourseOptions } from "@/components/domestic-course/option-manager";
 import { CourseOptionsSection } from "@/components/course-options-section";
 import { CreateCourseForm, courseSchema, type CourseForm } from "@/components/add-course-dialog";
+import { publishSidebarCounts } from '@/lib/sidebar-counts-events';
 import { useState, useEffect } from "react";
 import {
   Card,
@@ -183,6 +184,7 @@ export default function DataManagementPage() {
     setIsLoading(true);
     try {
       const result = await getDataManagementPage(activeTab, page, searchQuery);
+      publishSidebarCounts(result.sidebarCounts);
       if (!result.success) throw new Error(result.message);
       setTotal(result.total);
       switch (activeTab) {

@@ -1,5 +1,6 @@
 'use client';
 
+import { invalidateListCaches } from "@/lib/list-client-cache";
 import { useState, useEffect } from 'react';
 import { authClient } from '@/lib/auth-client';
 import {
@@ -197,6 +198,7 @@ export function AssignEnquiryDialog({
       if (result.success) {
         toast.success(result.message);
         onOpenChange(false);
+        invalidateListCaches();
         if (onSuccess) onSuccess();
       } else {
         toast.error(result.message || 'Failed to assign enquiry');

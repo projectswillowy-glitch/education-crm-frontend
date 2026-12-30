@@ -79,3 +79,14 @@ export async function getAdmissionWithFeeDetails(admissionId: string) {
     return { success: false, message: error.message || 'Failed to fetch admission fee details' };
   }
 }
+export async function getAdmissionPaymentPage(admissionId: string) {
+  try {
+    return await backendFetch('/api/v1/workflows/fee-collection-actions/getAdmissionPaymentPage', {
+      method: 'POST',
+      body: JSON.stringify({ admissionId }),
+    });
+  } catch (error: any) {
+    console.error('Error fetching admission fee details:', error);
+    return { success: false, message: error.message || 'Failed to fetch admission fee details' };
+  }
+}

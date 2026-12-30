@@ -121,7 +121,7 @@ export const deleteInvoice = action.schema(deleteInvoiceSchema).action(async ({ 
 
 export const getInvoices = action.schema(getInvoicesSchema).action(async ({ parsedInput }) => {
   try {
-    return await backendFetch('/api/v1/workflows/invoice-actions/getInvoices', {
+    return await backendFetch('/api/v1/workflows/invoice-actions/getInvoicesPage', {
       method: 'POST',
       body: JSON.stringify({ input: parsedInput }),
     });
@@ -133,7 +133,7 @@ export const getInvoices = action.schema(getInvoicesSchema).action(async ({ pars
 
 export const getInvoiceById = action.schema(getInvoiceByIdSchema).action(async ({ parsedInput }) => {
   try {
-    return await backendFetch('/api/v1/workflows/invoice-actions/getInvoiceById', {
+    return await backendFetch('/api/v1/workflows/invoice-actions/getInvoicePage', {
       method: 'POST',
       body: JSON.stringify({ input: parsedInput }),
     });

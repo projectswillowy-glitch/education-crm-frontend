@@ -86,8 +86,7 @@ async function fetchExternal(endpoint: string, options: RequestInit = {}) {
 
 export const getProposals = action.action(async () => {
     try {
-        const data = await fetchExternal('/proposals');
-        const user = await getCurrentUser();
+        const [data, user] = await Promise.all([fetchExternal('/proposals'), getCurrentUser()]);
         const branchId = user?.branch;
         const role = user?.role;
         const filteredData = data.filter((proposal: any) => proposal.branchId === branchId);

@@ -1,4 +1,5 @@
 "use client";
+import { publishSidebarCounts } from '@/lib/sidebar-counts-events';
 
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -71,6 +72,7 @@ export function PendingPaymentReportContent() {
       }
 
       const result = await getPendingPaymentReport(filters)
+      publishSidebarCounts(result?.data?.sidebarCounts);
 
       if (result?.data) {
         setReportData(result.data)

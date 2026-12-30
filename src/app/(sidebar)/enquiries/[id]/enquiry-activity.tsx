@@ -58,7 +58,7 @@ function historyEntries(data: EnquiryActivityData) {
   });
 }
 
-export function EnquiryActivity({ enquiryId }: { enquiryId: string }) {
+export function EnquiryActivity({ enquiryId, initialData }: { enquiryId: string; initialData?: EnquiryActivityData | null }) {
   const [data, setData] = useState<EnquiryActivityData | null>(null);
   const [loading, setLoading] = useState(true);
   const [editor, setEditor] = useState<Editor | null>(null);
@@ -77,10 +77,10 @@ export function EnquiryActivity({ enquiryId }: { enquiryId: string }) {
   }, [enquiryId]);
 
   useEffect(() => {
-    void refresh();
+    if (initialData) { setData(initialData); setLoading(false); } else { void refresh(); }
     const timer = setInterval(() => setNow(Date.now()), 30_000);
     return () => clearInterval(timer);
-  }, [refresh]);
+  }, [refresh, initialData]);
 
   async function save(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

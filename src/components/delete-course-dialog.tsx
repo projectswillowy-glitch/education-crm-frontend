@@ -1,5 +1,6 @@
 "use client";
 
+import { invalidateListCaches } from "@/lib/list-client-cache";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Trash2 } from "lucide-react";
@@ -25,6 +26,7 @@ export function DeleteCourseDialog({ course }: { course: Pick<Course, "id" | "na
         toast.error(result.message);
         return;
       }
+      invalidateListCaches();
       toast.success("Course deleted successfully");
       setOpen(false);
       router.refresh();

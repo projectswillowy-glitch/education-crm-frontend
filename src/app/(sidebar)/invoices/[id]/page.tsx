@@ -1,4 +1,5 @@
 'use client';
+import { publishSidebarCounts } from '@/lib/sidebar-counts-events';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
@@ -44,6 +45,7 @@ export default function InvoiceDetailPage() {
     setIsLoading(true);
     try {
       const result = await getInvoiceById({ id: invoiceId });
+      publishSidebarCounts(result?.data?.sidebarCounts);
 
       if (result.data?.success) {
         setInvoice(result.data.data as InvoiceWithItems);

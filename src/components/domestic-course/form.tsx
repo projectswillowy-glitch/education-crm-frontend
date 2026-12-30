@@ -1,4 +1,5 @@
 "use client";
+import { invalidateListCaches } from "@/lib/list-client-cache";
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -47,7 +48,8 @@ export function DomesticCourseForm({ course, options }: { course: DomesticRecord
     const result = await saveDomesticCourse(input);
     setSaving(false);
     if ("error" in result) { toast.error(result.error); return; }
-    toast.success("Domestic course saved");
+    invalidateListCaches();
+      toast.success("Domestic course saved");
     router.push("/domestic/courses");
     router.refresh();
   }

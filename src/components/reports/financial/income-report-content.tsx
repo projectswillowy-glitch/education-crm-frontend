@@ -1,4 +1,5 @@
 "use client";
+import { publishSidebarCounts } from '@/lib/sidebar-counts-events';
 
 import { useState, useEffect, useCallback } from "react";
 import {
@@ -83,6 +84,7 @@ export function IncomeReportContent() {
       };
 
       const result = await getIncomeReport(filters);
+      publishSidebarCounts(result?.data?.sidebarCounts);
 
       if (result?.data) {
         setReportData(result.data);

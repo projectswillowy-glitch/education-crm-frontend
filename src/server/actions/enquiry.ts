@@ -354,3 +354,11 @@ export async function getEnquiriesPage(filters: EnquiryFilters = {}) {
     };
   }
 }
+
+export async function getEnquiryDetailPage(id: string) {
+  return backendFetch<{ success: boolean; message?: string; data: {
+    enquiry: import('@/types/enquiry').Enquiry;
+    activity: import('@/app/(sidebar)/enquiries/[id]/activity-actions').EnquiryActivityData;
+    sidebarCounts: { enquiries: number };
+  } }>(`/api/v1/enquiries/${encodeURIComponent(id)}/page-data`);
+}

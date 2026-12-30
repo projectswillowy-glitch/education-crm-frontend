@@ -11,7 +11,7 @@ export async function getInternationalCourses() {
 }
 
 export async function internationalCourseForm(id?: string) {
-  return backendFetch<InternationalCourseFormData>("/api/v1/workflows/data-management/internationalCourseForm", {
+  return backendFetch<InternationalCourseFormData & { sidebarCounts?: { enquiries: number } }>("/api/v1/workflows/data-management/internationalCourseFormPage", {
     method: "POST", body: JSON.stringify({ id }),
   });
 }

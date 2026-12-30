@@ -1,4 +1,5 @@
 'use client'
+import { publishSidebarCounts } from '@/lib/sidebar-counts-events';
 
 import { useState, useEffect, useCallback, useRef } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -39,6 +40,7 @@ export function BranchReportContent({ }: BranchReportContentProps) {
       setLoading(true)
       const filtersToUse = customFilters || filtersRef.current
       const result = await getBranchReport(filtersToUse)
+      publishSidebarCounts(result?.data?.sidebarCounts);
       if (result.data) {
         setReportData(result.data)
       } else {

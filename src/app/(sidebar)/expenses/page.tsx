@@ -1,4 +1,5 @@
 'use client';
+import { publishSidebarCounts } from '@/lib/sidebar-counts-events';
 
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
@@ -76,6 +77,7 @@ export default function ExpensesPage() {
         search: search || undefined,
         category: categoryFilter !== 'all' ? categoryFilter : undefined,
       });
+      publishSidebarCounts(result?.data?.sidebarCounts);
 
       if (result?.data?.success) {
         setExpenses(result.data.data || []);

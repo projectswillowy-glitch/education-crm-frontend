@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { RecordLink } from "@/components/ui/record-link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BookOpen, Pencil, Plus, Search } from "lucide-react";
 import type { EditableCourse } from "./add-course-dialog";
@@ -16,7 +17,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { formatCurrency } from "@/lib/utils";
 import type { StudentType } from "@/types/data-management";
 
-type CourseRow = EditableCourse & {
+export type CourseRow = EditableCourse & {
   studentType?: StudentType | null;
   isActive?: boolean;
   currency?: string;
@@ -30,6 +31,7 @@ interface CourseListProps {
   studentType: StudentType;
   finder: boolean;
   canManage: boolean;
+  onRetry?: () => void;
 }
 
 function localFee(value?: string, currency?: string) {
@@ -40,7 +42,7 @@ function fee(amount?: number | null) {
   return amount == null ? "—" : formatCurrency(Number(amount));
 }
 
-export function CourseList({ courses, studentType, finder, canManage }: CourseListProps) {
+export function CourseList({ courses, studentType, finder, canManage, onRetry }: CourseListProps) {
   const section = studentType.toLowerCase();
   const international = !finder && studentType === "International";
   const router = useRouter();
@@ -91,7 +93,7 @@ export function CourseList({ courses, studentType, finder, canManage }: CourseLi
       )}
       {!matches ? (
         <EmptyState icon={BookOpen} title="Could not load courses"
-          action={<Button variant="outline" onClick={() => router.refresh()}>Retry</Button>} />
+          action={<Button variant="outline" onClick={onRetry || (() => router.refresh())}>Retry</Button>} />
       ) : !matches.length ? (
         <EmptyState icon={BookOpen}
           title={query ? "No matching courses" : "No active " + studentType.toLowerCase() + " courses"}
@@ -112,9 +114,9 @@ export function CourseList({ courses, studentType, finder, canManage }: CourseLi
             </TableHeader>
             <TableBody>
               {matches.map(course => (
-                <TableRow key={course.id}>
+                <TableRow key={course.id} className="relative">
                   <TableCell className="min-w-52 max-w-lg py-4 pl-5 whitespace-normal">
-                    <p className="font-semibold">{course.name}</p>
+                    <RecordLink href={`/${section}/courses/${course.id}${finder ? "?finder=1" : ""}`} className="font-semibold">{course.name}</RecordLink>
                     {course.description && <p className="mt-1 text-sm text-muted-foreground">{course.description}</p>}
                   </TableCell>
                   <TableCell>{course.duration || "—"}</TableCell>
@@ -123,7 +125,7 @@ export function CourseList({ courses, studentType, finder, canManage }: CourseLi
                   <TableCell className="pr-5 text-right tabular-nums">{international ? localFee(course.yearlyNonTuition, course.currency) : fee(course.semesterFee)}</TableCell>
                   {(international || canManage) && <TableCell>{course.isActive ? "Enabled" : "Disabled"}</TableCell>}
                   {canManage && (
-                    <TableCell className="pr-5">
+                    <TableCell className="relative z-20 pr-5">
                       <div className="flex justify-end gap-2">
                         <Button asChild variant="outline" size="icon" className="size-9 rounded-full">
                             <Link href={`/${section}/courses/${course.id}/edit`} aria-label={`Edit ${course.name}`} title="Edit course">

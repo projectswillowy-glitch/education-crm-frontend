@@ -139,3 +139,30 @@ export const getCoursesForAdmission = actionClient.action(async () => {
     return { success: false, data: [] };
   }
 });
+export const getAdmissionsPage = actionClient
+  .schema(z.any())
+  .action(async ({ parsedInput }) => {
+    try {
+      return await backendFetch<any>('/api/v1/workflows/admission-actions/getAdmissionsPage', {
+        method: 'POST',
+        body: JSON.stringify({ input: parsedInput }),
+      });
+    } catch (error: any) {
+      console.error("Error fetching admissions:", error);
+      return { success: false, message: error.message || "Failed to fetch admissions", data: [] };
+    }
+  });
+
+export const getAdmissionPage = actionClient
+  .schema(z.any())
+  .action(async ({ parsedInput }) => {
+    try {
+      return await backendFetch<any>('/api/v1/workflows/admission-actions/getAdmissionPage', {
+        method: 'POST',
+        body: JSON.stringify({ input: parsedInput }),
+      });
+    } catch (error: any) {
+      console.error("Error fetching admission by ID:", error);
+      return { success: false, message: error.message || "Failed to fetch admission" };
+    }
+  });

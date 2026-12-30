@@ -1,3 +1,4 @@
+import { SidebarCountsSync } from '@/components/sidebar-counts-sync';
 import { auth } from '@/lib/auth';
 import { headers } from 'next/headers';
 import { redirect } from 'next/navigation';
@@ -138,6 +139,7 @@ export default async function ReportsPage() {
 
   return (
     <PageContainer>
+      <SidebarCountsSync counts={dashboardResult.data.sidebarCounts} />
       <PageHeader
         title="Reports & Intelligence"
         description="Comprehensive operational analytics, telecaller benchmarks, and financial metrics."

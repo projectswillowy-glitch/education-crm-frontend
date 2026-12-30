@@ -1,5 +1,6 @@
 "use client";
 
+import { invalidateListCaches } from "@/lib/list-client-cache";
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -130,6 +131,7 @@ export function InternationalCourseForm({ course, options }: InternationalCourse
         setError(result.error || "Could not save course.");
         return;
       }
+      invalidateListCaches();
       toast.success(course ? "International course updated" : "International course added");
       router.push(listPath);
     } catch {

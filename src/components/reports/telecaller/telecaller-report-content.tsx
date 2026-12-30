@@ -1,4 +1,5 @@
 "use client";
+import { publishSidebarCounts } from '@/lib/sidebar-counts-events';
 
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
@@ -90,6 +91,7 @@ export function TelecallerReportContent({
       setError(null);
 
       const result = await getTelecallerPerformanceReport(filtersRef.current);
+      publishSidebarCounts(result?.data?.sidebarCounts);
 
       if (result?.data) {
         setReportData(result.data);

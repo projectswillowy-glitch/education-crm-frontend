@@ -1,6 +1,7 @@
+import { SidebarCountsSync } from '@/components/sidebar-counts-sync';
 import { PaymentsTable } from "@/components/payments/payments-table";
 import { PaymentFormDialog } from "@/components/payments/payment-form-dialog";
-import { getAdmissionWithFeeDetails } from "@/server/actions/fee-collection-actions";
+import { getAdmissionPaymentPage } from "@/server/actions/fee-collection-actions";
 
 import {
   Card,
@@ -33,7 +34,7 @@ export default async function Payments({
 }
 
 async function PaymentsContent({ id }: { id: string }) {
-  const { data, error } = await getAdmissionWithFeeDetails(id);
+  const { data, error, sidebarCounts } = await getAdmissionPaymentPage(id);
 
   if (error) {
     return <div className="p-4">Error: {error}</div>;
@@ -76,6 +77,7 @@ async function PaymentsContent({ id }: { id: string }) {
 
   return (
     <div className="space-y-6">
+      <SidebarCountsSync counts={sidebarCounts} />
       {/* Header Section */}
       <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div className="space-y-1">

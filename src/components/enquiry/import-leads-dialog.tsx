@@ -1,5 +1,6 @@
 'use client';
 
+import { invalidateListCaches } from "@/lib/list-client-cache";
 import { useState, useEffect } from 'react';
 import * as XLSX from 'xlsx';
 import {
@@ -98,6 +99,7 @@ export function ImportLeadsDialog({ onSuccess, branches: passedBranches }: Impor
           toast.success(result.message);
           setOpen(false);
           setFile(null);
+          invalidateListCaches();
           onSuccess?.();
         } else {
           toast.error(result.message);

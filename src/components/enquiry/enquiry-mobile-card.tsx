@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { RecordLink } from '@/components/ui/record-link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -21,14 +23,13 @@ import { authClient } from '@/lib/auth-client';
 
 interface EnquiryMobileCardProps {
   enquiry: Enquiry;
-  onView: (enquiryId: string) => void;
   onEdit: (enquiry: Enquiry) => void;
   onDelete: (enquiryId: string, candidateName: string) => void;
 }
 
 import { memo } from 'react';
 
-export const EnquiryMobileCard = memo(function EnquiryMobileCard({ enquiry, onView, onEdit, onDelete }: EnquiryMobileCardProps) {
+export const EnquiryMobileCard = memo(function EnquiryMobileCard({ enquiry, onEdit, onDelete }: EnquiryMobileCardProps) {
   const { data: session } = authClient.useSession();
   const currentUserId = session?.user?.id;
 
@@ -59,12 +60,12 @@ export const EnquiryMobileCard = memo(function EnquiryMobileCard({ enquiry, onVi
   };
 
   return (
-    <Card className="w-full">
+    <Card className="relative w-full">
       <CardContent className="p-3">
         <div className="flex items-start justify-between mb-2">
           <div className="flex-1 min-w-0">
             <h3 className="font-semibold text-base text-foreground truncate">
-              {enquiry.candidateName}
+              <RecordLink href={`/enquiries/${enquiry.id}`}>{enquiry.candidateName}</RecordLink>
             </h3>
             <Badge className={`mt-1 text-xs px-2 py-0.5 ${getStatusColor(enquiry.status)}`}>
               {ENQUIRY_STATUS_OPTIONS.find((opt) => opt.value === enquiry.status)?.label || enquiry.status}
@@ -73,7 +74,7 @@ export const EnquiryMobileCard = memo(function EnquiryMobileCard({ enquiry, onVi
         </div>
 
         {/* Action Buttons */}
-        <div className="flex items-center gap-2 mb-3 overflow-x-auto pb-1 scrollbar-hide">
+        <div className="relative z-20 flex items-center gap-2 mb-3 overflow-x-auto pb-1 scrollbar-hide">
           <Button
             size="icon"
             variant="outline"
@@ -108,10 +109,12 @@ export const EnquiryMobileCard = memo(function EnquiryMobileCard({ enquiry, onVi
             size="icon"
             variant="ghost"
             className="h-8 w-8 shrink-0 hover:bg-muted"
-            onClick={() => onView(enquiry.id)}
+            asChild
             title="View Details"
           >
-            <Eye className="h-4 w-4" />
+            <Link href={`/enquiries/${enquiry.id}`} prefetch={false} aria-label="View Details">
+              <Eye className="h-4 w-4" />
+            </Link>
           </Button>
           <Button
             size="icon"

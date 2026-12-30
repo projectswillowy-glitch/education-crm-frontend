@@ -1,6 +1,7 @@
 // src/lib/auth-client.ts
 'use client';
 
+import { clearDashboardCache } from '@/lib/dashboard-client-cache';
 import { useState, useEffect } from 'react';
 import { changePasswordAction, logoutAction } from '@/lib/actions/auth';
 
@@ -49,6 +50,7 @@ export const authClient = {
 
   signIn: {
     async email({ email, password }: { email: string; password: string }) {
+      clearDashboardCache();
       try {
         const res = await fetch('/api/auth/login', {
           method: 'POST',
@@ -59,6 +61,7 @@ export const authClient = {
           const result = await res.json().catch(() => null);
           return { error: { message: result?.message || 'Sign-in is unavailable. Please try again.' } };
         }
+        clearDashboardCache();
         return { error: null };
       } catch {
         return { error: { message: 'Sign-in is unavailable. Please try again.' } };
@@ -66,7 +69,10 @@ export const authClient = {
     },
   },
 
-  signOut: logoutAction,
+  async signOut() {
+    clearDashboardCache();
+    return logoutAction();
+  },
 
   async changePassword({ currentPassword, newPassword }: {
     currentPassword: string;

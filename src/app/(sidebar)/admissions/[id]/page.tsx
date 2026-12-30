@@ -1,3 +1,4 @@
+import { SidebarCountsSync } from '@/components/sidebar-counts-sync';
 import { StudentDocuments, type StudentDocumentData } from "./student-documents";
 import { studentLabels } from "@/types/admission";
 import { redirect } from "next/navigation";
@@ -27,7 +28,7 @@ import {
   Receipt,
   ExternalLink,
 } from "lucide-react";
-import { getAdmissionById } from "@/server/actions/admission-actions";
+import { getAdmissionPage as getAdmissionById } from "@/server/actions/admission-actions";
 import { toast } from "sonner";
 import {
   AdmissionWithRelations,
@@ -82,6 +83,7 @@ export default async function AdmissionDetailPage({
 
   return (
     <div className="@container/main mx-auto flex w-full min-w-0 max-w-[1600px] flex-1 flex-col gap-6 p-4 sm:p-6 lg:p-8">
+      <SidebarCountsSync counts={result.data?.sidebarCounts} />
       {/* Header */}
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-4">

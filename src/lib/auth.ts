@@ -1,6 +1,7 @@
 import { cookies } from 'next/headers';
 import { cache } from 'react';
 import jwt from 'jsonwebtoken';
+import { createHash } from 'node:crypto';
 
 const JWT_SECRET =
   process.env.JWT_SECRET || 'crm_elevate_super_secure_jwt_secret_key_2026';
@@ -51,6 +52,7 @@ export async function getSessionFromToken(token?: string) {
       session: {
         id: decoded.id,
         userId: decoded.id,
+        cacheIdentity: createHash('sha256').update(token).digest('hex'),
         expiresAt: decoded.exp ? new Date(decoded.exp * 1000) : new Date(Date.now() + 7 * 86400000),
       },
     };

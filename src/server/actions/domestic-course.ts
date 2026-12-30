@@ -5,7 +5,7 @@ import { backendFetch } from "@/lib/api-client";
 import type { DomesticInput, DomesticOption, DomesticRecord } from "@/types/domestic-course";
 
 export async function domesticCourseForm(id?: string) {
-  return backendFetch<{ course: DomesticRecord | null; options: DomesticOption[] }>("/api/v1/workflows/data-management/domesticCourseForm", {
+  return backendFetch<{ course: DomesticRecord | null; options: DomesticOption[]; sidebarCounts?: { enquiries: number } }>("/api/v1/workflows/data-management/domesticCourseFormPage", {
     method: "POST", body: JSON.stringify({ id }),
   });
 }

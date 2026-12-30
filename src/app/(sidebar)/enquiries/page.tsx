@@ -1,5 +1,7 @@
 'use client';
 
+import Link from 'next/link';
+import { RecordLink } from '@/components/ui/record-link';
 import { useState, useEffect, useCallback } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -30,7 +32,8 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Search, Filter, Eye, Edit, Trash2, MoreVertical, UserPlus, ListTodo, Briefcase, FileText } from 'lucide-react';
-import { getEnquiriesPage } from '@/server/actions/enquiry';
+import { useListPageCache } from '@/hooks/use-list-page-cache';
+import { ListCacheNotice } from '@/components/list-cache-notice';
 import { useEnquiryPageCounts } from '@/components/enquiry/enquiry-page-context';
 import { ENQUIRY_STATUS_OPTIONS } from '@/constants/enquiry';
 import { toast } from 'sonner';
@@ -59,7 +62,7 @@ import { Branch } from '@/types/data-management';
 
 export default function EnquiriesPage() {
   const router = useRouter();
-  const { setCounts, user } = useEnquiryPageCounts();
+  const { user } = useEnquiryPageCounts();
   const searchParams = useSearchParams();
   const isMobile = useIsMobile();
   const myEnquiries = searchParams.get('assigned') === 'me';
@@ -72,15 +75,6 @@ export default function EnquiriesPage() {
   const debouncedSearch = useDebounce(search, 300);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [enquiries, setEnquiries] = useState<Enquiry[]>([]);
-  const [pagination, setPagination] = useState<{
-    page: number;
-    limit: number;
-    total: number;
-    pages: number;
-  } | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-
   // Edit dialog state
   const [editDialogOpen, setEditDialogOpen] = useState(false);
   const [selectedEnquiry, setSelectedEnquiry] = useState<Enquiry | null>(null);
@@ -109,7 +103,6 @@ export default function EnquiriesPage() {
   const [bulkAssignBranchId, setBulkAssignBranchId] = useState<string | null>(null);
 
   // Filter states
-  const [branches, setBranches] = useState<Branch[]>([]);
   const [filterBranchId, setFilterBranchId] = useState<string>('all');
   const [filterAssigned, setFilterAssigned] = useState<string>('all');
   const [prevFilterAssigned, setPrevFilterAssigned] = useState<string>('all');
@@ -119,42 +112,17 @@ export default function EnquiriesPage() {
     setCurrentPage(1);
   }, [debouncedSearch, filterBranchId, filterAssigned, pageSize, myEnquiries, confirmedOnly]);
 
-  // Fetch enquiries
-  const fetchEnquiriesData = useCallback(async () => {
-    if (myEnquiries && !assigneeId) return;
-
-    setIsLoading(true);
-    try {
-      const pageData = await getEnquiriesPage({
-        page: currentPage,
-        limit: pageSize,
-        search: debouncedSearch.trim() || undefined,
-        assignedToUserId: assigneeId,
-        status: confirmedOnly ? ['CONFIRMED'] : undefined,
-        branchId: filterBranchId !== 'all' ? filterBranchId : undefined,
-        isAssigned: filterAssigned === 'all' ? undefined : filterAssigned === 'assigned',
-      });
-
-      if (pageData.branches.success && pageData.branches.data) setBranches(pageData.branches.data);
-      if (pageData.sidebarCounts) setCounts(pageData.sidebarCounts);
-      const result = pageData.enquiries;
-      if (result.success) {
-        setEnquiries((result.data as Enquiry[]) || []);
-        setPagination(result.pagination || null);
-      } else {
-        toast.error(result.message || 'Failed to fetch enquiries');
-      }
-    } catch {
-      toast.error('Failed to fetch enquiries');
-    } finally {
-      setIsLoading(false);
-    }
-  }, [currentPage, pageSize, debouncedSearch, filterBranchId, filterAssigned, myEnquiries, assigneeId, confirmedOnly, setCounts]);
-
-  // Fetch enquiries on component mount and when filters change
-  useEffect(() => {
-    fetchEnquiriesData();
-  }, [fetchEnquiriesData]);
+  const list = useListPageCache('enquiries', {
+    page: currentPage, limit: pageSize, search: debouncedSearch.trim() || undefined,
+    assignedToUserId: assigneeId, status: confirmedOnly ? ['CONFIRMED'] : undefined,
+    branchId: filterBranchId !== 'all' ? filterBranchId : undefined,
+    isAssigned: filterAssigned === 'all' ? undefined : filterAssigned === 'assigned',
+  });
+  const enquiries = list.data?.enquiries.data || [];
+  const pagination = list.data?.enquiries.pagination || null;
+  const branches = list.data?.branches.data || [];
+  const isLoading = list.isLoading;
+  const fetchEnquiriesData = list.invalidate;
 
   // Refresh function to be called after successful enquiry creation
   const refreshEnquiries = useCallback(() => {
@@ -203,10 +171,6 @@ export default function EnquiriesPage() {
   };
 
   // Action handlers for dropdown menu
-  const handleViewEnquiry = (enquiryId: string) => {
-    router.push(`/enquiries/${enquiryId}`);
-  };
-
   const handleEditEnquiry = (enquiry: Enquiry) => {
     setSelectedEnquiry(enquiry);
     setEditDialogOpen(true);
@@ -355,7 +319,8 @@ export default function EnquiriesPage() {
             </div>
           </div>
         </CardHeader>
-        <CardContent className="p-0" aria-busy={isLoading}>
+        <CardContent className="p-0" aria-busy={list.refreshing}>
+          <ListCacheNotice error={list.error} hasData={!!list.data} refreshing={list.refreshing} onRetry={list.refresh} />
           {isLoading ? (
             <EnquiryListSkeleton isMobile={isMobile} rowCount={pageSize} bulkSelection={isBulkSelectionEnabled} />
           ) : enquiries.length === 0 ? (
@@ -375,7 +340,6 @@ export default function EnquiriesPage() {
                     <EnquiryMobileCard
                       key={enquiry.id}
                       enquiry={enquiry}
-                      onView={handleViewEnquiry}
                       onEdit={handleEditEnquiry}
                       onDelete={handleDeleteEnquiry}
                     />
@@ -409,9 +373,9 @@ export default function EnquiriesPage() {
                   </TableHeader>
                   <TableBody>
                     {enquiries.map((enquiry) => (
-                      <TableRow key={enquiry.id}>
+                      <TableRow key={enquiry.id} className="relative">
                         {isBulkSelectionEnabled && (
-                          <TableCell>
+                          <TableCell className="relative z-20">
                             <Checkbox
                               checked={selectedEnquiryIds.includes(enquiry.id)}
                               onCheckedChange={(checked) =>
@@ -422,7 +386,7 @@ export default function EnquiriesPage() {
                         )}
                         <TableCell>
                           <div>
-                            <div className="font-semibold text-foreground">{enquiry.candidateName}</div>
+                            <RecordLink href={`/enquiries/${enquiry.id}`} className="font-semibold text-foreground">{enquiry.candidateName}</RecordLink>
                             {enquiry.email && (
                               <div className="text-xs text-muted-foreground">{enquiry.email}</div>
                             )}
@@ -471,7 +435,7 @@ export default function EnquiriesPage() {
                         <TableCell>
                           <div className="text-xs text-muted-foreground">{formatDate(enquiry.createdAt)}</div>
                         </TableCell>
-                        <TableCell className="text-right">
+                        <TableCell className="relative z-20 text-right">
                           <DropdownMenu>
                             <DropdownMenuTrigger asChild>
                               <Button variant="ghost" className="h-8 w-8 p-0 hover:bg-muted">
@@ -481,11 +445,13 @@ export default function EnquiriesPage() {
                             </DropdownMenuTrigger>
                             <DropdownMenuContent align="end" className="w-40">
                               <DropdownMenuItem
-                                onClick={() => handleViewEnquiry(enquiry.id)}
+                                asChild
                                 className="cursor-pointer"
                               >
-                                <Eye className="mr-2 h-4 w-4" />
-                                View Details
+                                <Link href={`/enquiries/${enquiry.id}`} prefetch={false}>
+                                  <Eye className="mr-2 h-4 w-4" />
+                                  View Details
+                                </Link>
                               </DropdownMenuItem>
                               <DropdownMenuItem
                                 className="cursor-pointer"
